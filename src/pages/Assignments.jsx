@@ -11,6 +11,15 @@ const emptyForm = {
   deadline: "",
 };
 
+function toLocalInput(value) {
+  const date = new Date(value);
+  const pad = (number) => String(number).padStart(2, "0");
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate(),
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function Assignments() {
   const { user } = useAuth();
   const canCreate = user.role !== "student";
@@ -18,6 +27,7 @@ export default function Assignments() {
   const [assignments, setAssignments] = useState([]);
   const [teachings, setTeachings] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -46,8 +56,34 @@ export default function Assignments() {
     }
   }
 
+  function canManage(assignment) {
+    return (
+      user.role === "admin" ||
+      (user.role === "teacher" &&
+        assignment.teaching?.teacher?.userId === user.id)
+    );
+  }
+
   function updateField(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
+  }
+
+  function startEdit(assignment) {
+    setError("");
+    setNotice("");
+    setEditingId(assignment.id);
+    setForm({
+      teachingId: assignment.teaching?.id || "",
+      title: assignment.title || "",
+      description: assignment.description || "",
+      fileUrl: assignment.fileUrl || "",
+      deadline: assignment.deadline ? toLocalInput(assignment.deadline) : "",
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
   }
 
   async function handleSubmit(event) {
@@ -57,21 +93,44 @@ export default function Assignments() {
     setSaving(true);
 
     try {
-      await api.createAssignment({
+      const payload = {
         teachingId: form.teachingId,
         title: form.title,
         description: form.description,
         fileUrl: form.fileUrl,
         deadline: new Date(form.deadline).toISOString(),
-      });
+      };
 
-      setForm(emptyForm);
-      setNotice("Tugas berhasil dibuat.");
+      if (editingId) {
+        await api.updateAssignment(editingId, payload);
+        setNotice("Tugas berhasil diperbarui.");
+      } else {
+        await api.createAssignment(payload);
+        setNotice("Tugas berhasil dibuat.");
+      }
+
+      cancelEdit();
       await load();
     } catch (err) {
       setError(err.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDelete(assignment) {
+    const confirmed = window.confirm(
+      `Hapus tugas ${assignment.title}? Pengumpulan siswa juga akan terhapus.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.deleteAssignment(assignment.id);
+      setNotice("Tugas dihapus.");
+      await load();
+    } catch (err) {
+      setError(err.message);
     }
   }
 
@@ -93,7 +152,9 @@ export default function Assignments() {
 
       {canCreate && (
         <form className="panel" onSubmit={handleSubmit}>
-          <h3 className="panel-title">Buat tugas</h3>
+          <h3 className="panel-title">
+            {editingId ? "Ubah tugas" : "Buat tugas"}
+          </h3>
 
           <div className="form-grid">
             <label className="field span-2">
@@ -103,6 +164,7 @@ export default function Assignments() {
                 value={form.teachingId}
                 onChange={updateField}
                 required
+                disabled={Boolean(editingId)}
               >
                 <option value="">Pilih pengajaran</option>
                 {teachings.map((teaching) => (
@@ -159,8 +221,22 @@ export default function Assignments() {
           </div>
 
           <div className="form-actions">
+            {editingId && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={cancelEdit}
+                style={{ marginRight: 8 }}
+              >
+                Batal
+              </button>
+            )}
             <button type="submit" className="btn primary" disabled={saving}>
-              {saving ? "Menyimpan…" : "Simpan tugas"}
+              {saving
+                ? "Menyimpan…"
+                : editingId
+                  ? "Simpan perubahan"
+                  : "Simpan tugas"}
             </button>
           </div>
         </form>
@@ -208,7 +284,25 @@ export default function Assignments() {
                         to={`/assignments/${assignment.id}`}
                       >
                         Detail
-                      </Link>
+                      </Link>{" "}
+                      {canManage(assignment) && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => startEdit(assignment)}
+                          >
+                            Ubah
+                          </button>{" "}
+                          <button
+                            type="button"
+                            className="btn small danger"
+                            onClick={() => handleDelete(assignment)}
+                          >
+                            Hapus
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}

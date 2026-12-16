@@ -9,6 +9,7 @@ export default function Teachings() {
   const [subjects, setSubjects] = useState([]);
   const [classes, setClasses] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -39,15 +40,53 @@ export default function Teachings() {
     setForm({ ...form, [event.target.name]: event.target.value });
   }
 
+  function startEdit(teaching) {
+    setError("");
+    setNotice("");
+    setEditingId(teaching.id);
+    setForm({
+      teacherId: teaching.teacher?.id || "",
+      subjectId: teaching.subject?.id || "",
+      classId: teaching.class?.id || "",
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setNotice("");
 
     try {
-      await api.createTeaching(form);
-      setForm(emptyForm);
-      setNotice("Pengajaran berhasil ditambahkan.");
+      if (editingId) {
+        await api.updateTeaching(editingId, form);
+        setNotice("Pengajaran berhasil diperbarui.");
+      } else {
+        await api.createTeaching(form);
+        setNotice("Pengajaran berhasil ditambahkan.");
+      }
+
+      cancelEdit();
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDelete(teaching) {
+    const confirmed = window.confirm(
+      `Hapus pengajaran ${teaching.subject?.name} - ${teaching.class?.name}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.deleteTeaching(teaching.id);
+      setNotice("Pengajaran dihapus.");
       await load();
     } catch (err) {
       setError(err.message);
@@ -71,7 +110,9 @@ export default function Teachings() {
       {notice && <div className="alert success">{notice}</div>}
 
       <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">Tambah pengajaran</h3>
+        <h3 className="panel-title">
+          {editingId ? "Ubah pengajaran" : "Tambah pengajaran"}
+        </h3>
 
         <div className="form-grid">
           <label className="field">
@@ -127,8 +168,18 @@ export default function Teachings() {
         </div>
 
         <div className="form-actions">
+          {editingId && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={cancelEdit}
+              style={{ marginRight: 8 }}
+            >
+              Batal
+            </button>
+          )}
           <button type="submit" className="btn primary">
-            Simpan pengajaran
+            {editingId ? "Simpan perubahan" : "Simpan pengajaran"}
           </button>
         </div>
       </form>
@@ -146,6 +197,7 @@ export default function Teachings() {
                 <th>Guru</th>
                 <th>Mata pelajaran</th>
                 <th>Kelas</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -156,11 +208,27 @@ export default function Teachings() {
                   </td>
                   <td>{teaching.subject?.name}</td>
                   <td>{teaching.class?.name}</td>
+                  <td className="cell-action">
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => startEdit(teaching)}
+                    >
+                      Ubah
+                    </button>{" "}
+                    <button
+                      type="button"
+                      className="btn small danger"
+                      onClick={() => handleDelete(teaching)}
+                    >
+                      Hapus
+                    </button>
+                  </td>
                 </tr>
               ))}
               {teachings.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="muted">
+                  <td colSpan={4} className="muted">
                     Belum ada pengajaran.
                   </td>
                 </tr>

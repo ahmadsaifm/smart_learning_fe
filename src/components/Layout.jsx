@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 
 const menu = [
   { to: "/", label: "Dashboard", roles: ["admin", "teacher", "student"] },
+  { to: "/materials", label: "Materi", roles: ["admin", "teacher", "student"] },
   { to: "/assignments", label: "Tugas", roles: ["admin", "teacher", "student"] },
   { to: "/teachings", label: "Pengajaran", roles: ["admin"] },
   { to: "/master", label: "Kelas & Mapel", roles: ["admin"] },

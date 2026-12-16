@@ -49,20 +49,39 @@ export const api = {
 
   classes: () => request("/classes"),
   createClass: (name) => request("/classes", { method: "POST", body: { name } }),
+  updateClass: (id, name) =>
+    request(`/classes/${id}`, { method: "PUT", body: { name } }),
+  deleteClass: (id) => request(`/classes/${id}`, { method: "DELETE" }),
 
   subjects: () => request("/subjects"),
   createSubject: (name) =>
     request("/subjects", { method: "POST", body: { name } }),
+  updateSubject: (id, name) =>
+    request(`/subjects/${id}`, { method: "PUT", body: { name } }),
+  deleteSubject: (id) => request(`/subjects/${id}`, { method: "DELETE" }),
 
   teachings: () => request("/teachings"),
   createTeaching: (payload) =>
     request("/teachings", { method: "POST", body: payload }),
+  updateTeaching: (id, payload) =>
+    request(`/teachings/${id}`, { method: "PUT", body: payload }),
+  deleteTeaching: (id) =>
+    request(`/teachings/${id}`, { method: "DELETE" }),
+
+  materials: (teachingId) =>
+    request(`/materials${teachingId ? `?teachingId=${teachingId}` : ""}`),
+  createMaterial: (payload) =>
+    request("/materials", { method: "POST", body: payload }),
 
   assignments: (teachingId) =>
     request(`/assignments${teachingId ? `?teachingId=${teachingId}` : ""}`),
   assignment: (id) => request(`/assignments/${id}`),
   createAssignment: (payload) =>
     request("/assignments", { method: "POST", body: payload }),
+  updateAssignment: (id, payload) =>
+    request(`/assignments/${id}`, { method: "PUT", body: payload }),
+  deleteAssignment: (id) =>
+    request(`/assignments/${id}`, { method: "DELETE" }),
 
   submissions: (assignmentId) =>
     request(`/submissions/assignment/${assignmentId}`),

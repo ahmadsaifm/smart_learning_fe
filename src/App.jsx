@@ -6,6 +6,7 @@ import Assignments from "./pages/Assignments";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import MasterData from "./pages/MasterData";
+import Materials from "./pages/Materials";
 import Teachings from "./pages/Teachings";
 import Users from "./pages/Users";
 
@@ -37,6 +38,14 @@ export default function App() {
             element={
               <Protected>
                 <Dashboard />
+              </Protected>
+            }
+          />
+          <Route
+            path="/materials"
+            element={
+              <Protected>
+                <Materials />
               </Protected>
             }
           />

@@ -6,6 +6,9 @@ export default function MasterData() {
   const [subjects, setSubjects] = useState([]);
   const [className, setClassName] = useState("");
   const [subjectName, setSubjectName] = useState("");
+  const [editingClass, setEditingClass] = useState(null);
+  const [editingSubject, setEditingSubject] = useState(null);
+  const [editValue, setEditValue] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -52,6 +55,114 @@ export default function MasterData() {
     }
   }
 
+  function startEdit(kind, item) {
+    setError("");
+    setEditValue(item.name);
+    if (kind === "class") {
+      setEditingClass(item.id);
+      setEditingSubject(null);
+    } else {
+      setEditingSubject(item.id);
+      setEditingClass(null);
+    }
+  }
+
+  function cancelEdit() {
+    setEditingClass(null);
+    setEditingSubject(null);
+    setEditValue("");
+  }
+
+  async function saveEdit(kind, id) {
+    setError("");
+
+    try {
+      if (kind === "class") {
+        await api.updateClass(id, editValue);
+      } else {
+        await api.updateSubject(id, editValue);
+      }
+
+      cancelEdit();
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function remove(kind, item) {
+    const confirmed = window.confirm(
+      `Hapus ${kind === "class" ? "kelas" : "mapel"} ${item.name}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      if (kind === "class") {
+        await api.deleteClass(item.id);
+      } else {
+        await api.deleteSubject(item.id);
+      }
+
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function renderRow(kind, item) {
+    const editingId = kind === "class" ? editingClass : editingSubject;
+
+    if (editingId === item.id) {
+      return (
+        <li key={item.id}>
+          <form
+            className="inline-edit"
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveEdit(kind, item.id);
+            }}
+          >
+            <input
+              className="inline-input"
+              value={editValue}
+              onChange={(event) => setEditValue(event.target.value)}
+              required
+            />
+            <button type="submit" className="btn small primary">
+              Simpan
+            </button>
+            <button type="button" className="btn small" onClick={cancelEdit}>
+              Batal
+            </button>
+          </form>
+        </li>
+      );
+    }
+
+    return (
+      <li key={item.id}>
+        <span>{item.name}</span>
+        <span className="row-actions">
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => startEdit(kind, item)}
+          >
+            Ubah
+          </button>
+          <button
+            type="button"
+            className="btn small danger"
+            onClick={() => remove(kind, item)}
+          >
+            Hapus
+          </button>
+        </span>
+      </li>
+    );
+  }
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -85,12 +196,7 @@ export default function MasterData() {
           </form>
 
           <ul className="simple-list">
-            {classes.map((schoolClass) => (
-              <li key={schoolClass.id}>
-                <span>{schoolClass.name}</span>
-                <small>{schoolClass.id.slice(0, 8)}…</small>
-              </li>
-            ))}
+            {classes.map((schoolClass) => renderRow("class", schoolClass))}
             {classes.length === 0 && <li className="muted">Belum ada kelas.</li>}
           </ul>
         </section>
@@ -114,12 +220,7 @@ export default function MasterData() {
           </form>
 
           <ul className="simple-list">
-            {subjects.map((subject) => (
-              <li key={subject.id}>
-                <span>{subject.name}</span>
-                <small>{subject.id.slice(0, 8)}…</small>
-              </li>
-            ))}
+            {subjects.map((subject) => renderRow("subject", subject))}
             {subjects.length === 0 && (
               <li className="muted">Belum ada mapel.</li>
             )}
