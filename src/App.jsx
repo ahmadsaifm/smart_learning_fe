@@ -3,7 +3,9 @@ import { AuthProvider, useAuth } from "./auth";
 import Layout from "./components/Layout";
 import AssignmentDetail from "./pages/AssignmentDetail";
 import Assignments from "./pages/Assignments";
+import Attendance from "./pages/Attendance";
 import Dashboard from "./pages/Dashboard";
+import Journal from "./pages/Journal";
 import Login from "./pages/Login";
 import MasterData from "./pages/MasterData";
 import Materials from "./pages/Materials";
@@ -23,6 +25,16 @@ function AdminOnly({ children }) {
   const { user } = useAuth();
 
   if (user.role !== "admin") return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function AdminOrTeacher({ children }) {
+  const { user } = useAuth();
+
+  if (!["admin", "teacher"].includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
 
   return children;
 }
@@ -62,6 +74,26 @@ export default function App() {
             element={
               <Protected>
                 <AssignmentDetail />
+              </Protected>
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Attendance />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
+            path="/journal"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Journal />
+                </AdminOrTeacher>
               </Protected>
             }
           />

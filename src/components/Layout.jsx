@@ -6,6 +6,8 @@ const menu = [
   { to: "/", label: "Dashboard", roles: ["admin", "teacher", "student"] },
   { to: "/materials", label: "Materi", roles: ["admin", "teacher", "student"] },
   { to: "/assignments", label: "Tugas", roles: ["admin", "teacher", "student"] },
+  { to: "/attendance", label: "Absensi", roles: ["admin", "teacher"] },
+  { to: "/journal", label: "Jurnal", roles: ["admin", "teacher"] },
   { to: "/teachings", label: "Pengajaran", roles: ["admin"] },
   { to: "/master", label: "Kelas & Mapel", roles: ["admin"] },
   { to: "/users", label: "Pengguna", roles: ["admin"] },

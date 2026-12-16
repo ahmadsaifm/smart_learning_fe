@@ -83,6 +83,21 @@ export const api = {
   deleteAssignment: (id) =>
     request(`/assignments/${id}`, { method: "DELETE" }),
 
+  students: (classId) =>
+    request(`/students${classId ? `?classId=${classId}` : ""}`),
+
+  attendances: (teachingId, date) =>
+    request(
+      `/attendances?teachingId=${teachingId}${date ? `&date=${date}` : ""}`,
+    ),
+  saveAttendances: (payload) =>
+    request("/attendances", { method: "PUT", body: payload }),
+
+  journals: (teachingId) => request(`/journals?teachingId=${teachingId}`),
+  createJournal: (payload) =>
+    request("/journals", { method: "POST", body: payload }),
+  deleteJournal: (id) => request(`/journals/${id}`, { method: "DELETE" }),
+
   submissions: (assignmentId) =>
     request(`/submissions/assignment/${assignmentId}`),
   createSubmission: (payload) =>
