@@ -1,0 +1,222 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api, formatDate } from "../api";
+import { useAuth } from "../auth";
+
+const emptyForm = {
+  teachingId: "",
+  title: "",
+  description: "",
+  fileUrl: "",
+  deadline: "",
+};
+
+export default function Assignments() {
+  const { user } = useAuth();
+  const canCreate = user.role !== "student";
+
+  const [assignments, setAssignments] = useState([]);
+  const [teachings, setTeachings] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function load() {
+    try {
+      const [assignmentList, teachingList] = await Promise.all([
+        api.assignments(),
+        canCreate ? api.teachings() : Promise.resolve([]),
+      ]);
+
+      setAssignments(assignmentList);
+      setTeachings(
+        user.role === "teacher"
+          ? teachingList.filter(
+              (teaching) => teaching.teacher?.userId === user.id,
+            )
+          : teachingList,
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function updateField(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    setSaving(true);
+
+    try {
+      await api.createAssignment({
+        teachingId: form.teachingId,
+        title: form.title,
+        description: form.description,
+        fileUrl: form.fileUrl,
+        deadline: new Date(form.deadline).toISOString(),
+      });
+
+      setForm(emptyForm);
+      setNotice("Tugas berhasil dibuat.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="stack">
+      <div className="page-head">
+        <div>
+          <h2>Daftar Tugas</h2>
+          <p className="muted">
+            {canCreate
+              ? "Buat tugas baru dan pantau pengumpulan siswa."
+              : "Lihat tugas yang diberikan guru dan kumpulkan sebelum deadline."}
+          </p>
+        </div>
+      </div>
+
+      {error && <div className="alert error">{error}</div>}
+      {notice && <div className="alert success">{notice}</div>}
+
+      {canCreate && (
+        <form className="panel" onSubmit={handleSubmit}>
+          <h3 className="panel-title">Buat tugas</h3>
+
+          <div className="form-grid">
+            <label className="field span-2">
+              <span>Pengajaran</span>
+              <select
+                name="teachingId"
+                value={form.teachingId}
+                onChange={updateField}
+                required
+              >
+                <option value="">Pilih pengajaran</option>
+                {teachings.map((teaching) => (
+                  <option key={teaching.id} value={teaching.id}>
+                    {teaching.subject?.name} · {teaching.class?.name} ·{" "}
+                    {teaching.teacher?.user?.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="field span-2">
+              <span>Judul</span>
+              <input
+                name="title"
+                value={form.title}
+                onChange={updateField}
+                placeholder="Contoh: Latihan Bab 3"
+                required
+              />
+            </label>
+
+            <label className="field span-2">
+              <span>Deskripsi</span>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={updateField}
+                rows={3}
+                placeholder="Instruksi pengerjaan"
+              />
+            </label>
+
+            <label className="field">
+              <span>Link file (opsional)</span>
+              <input
+                name="fileUrl"
+                value={form.fileUrl}
+                onChange={updateField}
+                placeholder="https://…"
+              />
+            </label>
+
+            <label className="field">
+              <span>Deadline</span>
+              <input
+                type="datetime-local"
+                name="deadline"
+                value={form.deadline}
+                onChange={updateField}
+                required
+              />
+            </label>
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn primary" disabled={saving}>
+              {saving ? "Menyimpan…" : "Simpan tugas"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <section className="panel">
+        <div className="panel-head">
+          <h3>Semua tugas</h3>
+          <span className="badge">{assignments.length} tugas</span>
+        </div>
+
+        {assignments.length === 0 ? (
+          <p className="muted">Belum ada tugas.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Judul</th>
+                  <th>Mapel</th>
+                  <th>Kelas</th>
+                  <th>Guru</th>
+                  <th>Deadline</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {assignments.map((assignment) => (
+                  <tr key={assignment.id}>
+                    <td>
+                      <strong>{assignment.title}</strong>
+                      {assignment.description && (
+                        <small className="cell-sub">
+                          {assignment.description}
+                        </small>
+                      )}
+                    </td>
+                    <td>{assignment.teaching?.subject?.name}</td>
+                    <td>{assignment.teaching?.class?.name}</td>
+                    <td>{assignment.teaching?.teacher?.user?.name}</td>
+                    <td>{formatDate(assignment.deadline)}</td>
+                    <td className="cell-action">
+                      <Link
+                        className="btn small"
+                        to={`/assignments/${assignment.id}`}
+                      >
+                        Detail
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

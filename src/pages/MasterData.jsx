@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
+
+export default function MasterData() {
+  const [classes, setClasses] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [className, setClassName] = useState("");
+  const [subjectName, setSubjectName] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function load() {
+    try {
+      const [classList, subjectList] = await Promise.all([
+        api.classes(),
+        api.subjects(),
+      ]);
+
+      setClasses(classList);
+      setSubjects(subjectList);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function addClass(event) {
+    event.preventDefault();
+    setError("");
+
+    try {
+      await api.createClass(className);
+      setClassName("");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function addSubject(event) {
+    event.preventDefault();
+    setError("");
+
+    try {
+      await api.createSubject(subjectName);
+      setSubjectName("");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="stack">
+      <div className="page-head">
+        <div>
+          <h2>Kelas & Mapel</h2>
+          <p className="muted">
+            Data dasar yang dipakai untuk pengajaran dan tugas.
+          </p>
+        </div>
+      </div>
+
+      {error && <div className="alert error">{error}</div>}
+
+      <div className="split-grid">
+        <section className="panel">
+          <h3 className="panel-title">Kelas</h3>
+
+          <form className="inline-form" onSubmit={addClass}>
+            <label className="field grow">
+              <span>Nama kelas</span>
+              <input
+                value={className}
+                onChange={(event) => setClassName(event.target.value)}
+                placeholder="Contoh: XI IPA 1"
+                required
+              />
+            </label>
+            <button type="submit" className="btn primary">
+              Tambah
+            </button>
+          </form>
+
+          <ul className="simple-list">
+            {classes.map((schoolClass) => (
+              <li key={schoolClass.id}>
+                <span>{schoolClass.name}</span>
+                <small>{schoolClass.id.slice(0, 8)}…</small>
+              </li>
+            ))}
+            {classes.length === 0 && <li className="muted">Belum ada kelas.</li>}
+          </ul>
+        </section>
+
+        <section className="panel">
+          <h3 className="panel-title">Mata pelajaran</h3>
+
+          <form className="inline-form" onSubmit={addSubject}>
+            <label className="field grow">
+              <span>Nama mapel</span>
+              <input
+                value={subjectName}
+                onChange={(event) => setSubjectName(event.target.value)}
+                placeholder="Contoh: Matematika"
+                required
+              />
+            </label>
+            <button type="submit" className="btn primary">
+              Tambah
+            </button>
+          </form>
+
+          <ul className="simple-list">
+            {subjects.map((subject) => (
+              <li key={subject.id}>
+                <span>{subject.name}</span>
+                <small>{subject.id.slice(0, 8)}…</small>
+              </li>
+            ))}
+            {subjects.length === 0 && (
+              <li className="muted">Belum ada mapel.</li>
+            )}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

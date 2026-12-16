@@ -1,0 +1,269 @@
+import { useEffect, useState } from "react";
+import { api, formatDate, roleLabel } from "../api";
+
+const emptyForm = {
+  name: "",
+  email: "",
+  password: "",
+  role: "student",
+  nip: "",
+  nisn: "",
+  phone: "",
+  classId: "",
+};
+
+export default function Users() {
+  const [users, setUsers] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function load() {
+    try {
+      const [userList, classList] = await Promise.all([
+        api.users(),
+        api.classes(),
+      ]);
+
+      setUsers(userList);
+      setClasses(classList);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function updateField(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    setSaving(true);
+
+    try {
+      const payload = {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        role: form.role,
+      };
+
+      if (form.role === "teacher") {
+        payload.nip = form.nip;
+        payload.phone = form.phone;
+      }
+
+      if (form.role === "student") {
+        payload.nisn = form.nisn;
+        payload.phone = form.phone;
+        payload.classId = form.classId;
+      }
+
+      await api.createUser(payload);
+      setForm(emptyForm);
+      setNotice("Pengguna berhasil dibuat.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(user) {
+    const confirmed = window.confirm(
+      `Hapus pengguna ${user.name}? Tindakan ini tidak bisa dibatalkan.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.deleteUser(user.id);
+      setNotice("Pengguna dihapus.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="stack">
+      <div className="page-head">
+        <div>
+          <h2>Pengguna</h2>
+          <p className="muted">
+            Kelola akun guru, siswa, dan administrator.
+          </p>
+        </div>
+      </div>
+
+      {error && <div className="alert error">{error}</div>}
+      {notice && <div className="alert success">{notice}</div>}
+
+      <form className="panel" onSubmit={handleSubmit}>
+        <h3 className="panel-title">Tambah pengguna</h3>
+
+        <div className="form-grid">
+          <label className="field">
+            <span>Nama</span>
+            <input
+              name="name"
+              value={form.name}
+              onChange={updateField}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Email</span>
+            <input
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={updateField}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Password</span>
+            <input
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={updateField}
+              minLength={6}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Peran</span>
+            <select name="role" value={form.role} onChange={updateField}>
+              <option value="student">Siswa</option>
+              <option value="teacher">Guru</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </label>
+
+          {form.role === "teacher" && (
+            <>
+              <label className="field">
+                <span>NIP</span>
+                <input name="nip" value={form.nip} onChange={updateField} />
+              </label>
+
+              <label className="field">
+                <span>Telepon</span>
+                <input name="phone" value={form.phone} onChange={updateField} />
+              </label>
+            </>
+          )}
+
+          {form.role === "student" && (
+            <>
+              <label className="field">
+                <span>NISN</span>
+                <input name="nisn" value={form.nisn} onChange={updateField} />
+              </label>
+
+              <label className="field">
+                <span>Kelas</span>
+                <select
+                  name="classId"
+                  value={form.classId}
+                  onChange={updateField}
+                  required
+                >
+                  <option value="">Pilih kelas</option>
+                  {classes.map((schoolClass) => (
+                    <option key={schoolClass.id} value={schoolClass.id}>
+                      {schoolClass.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field">
+                <span>Telepon</span>
+                <input name="phone" value={form.phone} onChange={updateField} />
+              </label>
+            </>
+          )}
+        </div>
+
+        <div className="form-actions">
+          <button type="submit" className="btn primary" disabled={saving}>
+            {saving ? "Menyimpan…" : "Simpan pengguna"}
+          </button>
+        </div>
+      </form>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h3>Daftar pengguna</h3>
+          <span className="badge">{users.length} akun</span>
+        </div>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Peran</th>
+                <th>Detail</th>
+                <th>Dibuat</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <strong>{user.name}</strong>
+                    <small className="cell-sub">{user.email}</small>
+                  </td>
+                  <td>
+                    <span className={`role-pill ${user.role}`}>
+                      {roleLabel(user.role)}
+                    </span>
+                  </td>
+                  <td>
+                    {user.role === "student" && (
+                      <span>
+                        {user.student?.nisn || "-"} ·{" "}
+                        {user.student?.class?.name || "tanpa kelas"}
+                      </span>
+                    )}
+                    {user.role === "teacher" && (
+                      <span>{user.teacher?.nip || "NIP belum diisi"}</span>
+                    )}
+                    {user.role === "admin" && <span>-</span>}
+                  </td>
+                  <td>{formatDate(user.createdAt)}</td>
+                  <td className="cell-action">
+                    <button
+                      type="button"
+                      className="btn small danger"
+                      onClick={() => handleDelete(user)}
+                    >
+                      Hapus
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
