@@ -86,12 +86,30 @@ export const api = {
   students: (classId) =>
     request(`/students${classId ? `?classId=${classId}` : ""}`),
 
+  myAttendance: () => request("/attendances/mine"),
+  mySubmissions: () => request("/submissions/mine"),
+
   attendances: (teachingId, date) =>
     request(
       `/attendances?teachingId=${teachingId}${date ? `&date=${date}` : ""}`,
     ),
   saveAttendances: (payload) =>
     request("/attendances", { method: "PUT", body: payload }),
+
+  supervisions: () => request("/supervisions"),
+  createSupervision: (payload) =>
+    request("/supervisions", { method: "POST", body: payload }),
+  updateSupervision: (id, payload) =>
+    request(`/supervisions/${id}`, { method: "PUT", body: payload }),
+  deleteSupervision: (id) =>
+    request(`/supervisions/${id}`, { method: "DELETE" }),
+
+  periods: () => request("/periods"),
+  createPeriod: (payload) =>
+    request("/periods", { method: "POST", body: payload }),
+  updatePeriod: (id, payload) =>
+    request(`/periods/${id}`, { method: "PUT", body: payload }),
+  deletePeriod: (id) => request(`/periods/${id}`, { method: "DELETE" }),
 
   journals: (teachingId) => request(`/journals?teachingId=${teachingId}`),
   createJournal: (payload) =>

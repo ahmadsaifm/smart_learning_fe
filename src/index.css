@@ -526,6 +526,11 @@ tbody tr:hover {
   color: #15803d;
 }
 
+.role-pill.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .simple-list {
   list-style: none;
   margin: 0;
@@ -563,6 +568,20 @@ tbody tr:hover {
   align-items: center;
   gap: 8px;
   width: 100%;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.checkbox-row input {
+  width: 16px;
+  height: 16px;
 }
 
 .inline-input {

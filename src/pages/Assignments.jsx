@@ -26,6 +26,7 @@ export default function Assignments() {
 
   const [assignments, setAssignments] = useState([]);
   const [teachings, setTeachings] = useState([]);
+  const [mySubmissions, setMySubmissions] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
@@ -38,12 +39,14 @@ export default function Assignments() {
 
   async function load() {
     try {
-      const [assignmentList, teachingList] = await Promise.all([
+      const [assignmentList, teachingList, submissionList] = await Promise.all([
         api.assignments(),
         canCreate ? api.teachings() : Promise.resolve([]),
+        user.role === "student" ? api.mySubmissions() : Promise.resolve([]),
       ]);
 
       setAssignments(assignmentList);
+      setMySubmissions(submissionList);
       setTeachings(
         user.role === "teacher"
           ? teachingList.filter(
@@ -54,6 +57,28 @@ export default function Assignments() {
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function renderStudentStatus(assignmentId) {
+    const submission = mySubmissions.find(
+      (item) => item.assignmentId === assignmentId,
+    );
+
+    if (!submission) {
+      return <span className="role-pill danger">Belum dikumpulkan</span>;
+    }
+
+    const scoreText =
+      submission.score === null || submission.score === undefined
+        ? "Belum dinilai"
+        : `Nilai ${submission.score}`;
+
+    return (
+      <>
+        <span className="role-pill student">Sudah dikumpulkan</span>
+        <small className="cell-sub">{scoreText}</small>
+      </>
+    );
   }
 
   function canManage(assignment) {
@@ -260,6 +285,7 @@ export default function Assignments() {
                   <th>Kelas</th>
                   <th>Guru</th>
                   <th>Deadline</th>
+                  {user.role === "student" && <th>Status</th>}
                   <th />
                 </tr>
               </thead>
@@ -278,6 +304,9 @@ export default function Assignments() {
                     <td>{assignment.teaching?.class?.name}</td>
                     <td>{assignment.teaching?.teacher?.user?.name}</td>
                     <td>{formatDate(assignment.deadline)}</td>
+                    {user.role === "student" && (
+                      <td>{renderStudentStatus(assignment.id)}</td>
+                    )}
                     <td className="cell-action">
                       <Link
                         className="btn small"

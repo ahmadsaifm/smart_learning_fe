@@ -5,10 +5,14 @@ import AssignmentDetail from "./pages/AssignmentDetail";
 import Assignments from "./pages/Assignments";
 import Attendance from "./pages/Attendance";
 import Dashboard from "./pages/Dashboard";
+import Grades from "./pages/Grades";
 import Journal from "./pages/Journal";
 import Login from "./pages/Login";
+import MyAttendance from "./pages/MyAttendance";
 import MasterData from "./pages/MasterData";
 import Materials from "./pages/Materials";
+import Periods from "./pages/Periods";
+import Supervision from "./pages/Supervision";
 import Teachings from "./pages/Teachings";
 import Users from "./pages/Users";
 
@@ -35,6 +39,14 @@ function AdminOrTeacher({ children }) {
   if (!["admin", "teacher"].includes(user.role)) {
     return <Navigate to="/" replace />;
   }
+
+  return children;
+}
+
+function StudentOnly({ children }) {
+  const { user } = useAuth();
+
+  if (user.role !== "student") return <Navigate to="/" replace />;
 
   return children;
 }
@@ -78,6 +90,26 @@ export default function App() {
             }
           />
           <Route
+            path="/my-attendance"
+            element={
+              <Protected>
+                <StudentOnly>
+                  <MyAttendance />
+                </StudentOnly>
+              </Protected>
+            }
+          />
+          <Route
+            path="/grades"
+            element={
+              <Protected>
+                <StudentOnly>
+                  <Grades />
+                </StudentOnly>
+              </Protected>
+            }
+          />
+          <Route
             path="/attendance"
             element={
               <Protected>
@@ -103,6 +135,24 @@ export default function App() {
               <Protected>
                 <AdminOnly>
                   <Teachings />
+                </AdminOnly>
+              </Protected>
+            }
+          />
+          <Route
+            path="/supervision"
+            element={
+              <Protected>
+                <Supervision />
+              </Protected>
+            }
+          />
+          <Route
+            path="/periods"
+            element={
+              <Protected>
+                <AdminOnly>
+                  <Periods />
                 </AdminOnly>
               </Protected>
             }
