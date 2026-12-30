@@ -7,12 +7,16 @@ import Assignments from "./pages/Assignments";
 import Attendance from "./pages/Attendance";
 import Dashboard from "./pages/Dashboard";
 import Grades from "./pages/Grades";
+import HomeroomAttendance from "./pages/HomeroomAttendance";
 import Journal from "./pages/Journal";
+import Monitoring from "./pages/Monitoring";
+import Violations from "./pages/Violations";
 import Login from "./pages/Login";
 import MyAttendance from "./pages/MyAttendance";
 import MasterData from "./pages/MasterData";
 import Materials from "./pages/Materials";
 import Periods from "./pages/Periods";
+import Positions from "./pages/Positions";
 import Reports from "./pages/Reports";
 import Supervision from "./pages/Supervision";
 import Teachings from "./pages/Teachings";
@@ -133,6 +137,36 @@ export default function App() {
             }
           />
           <Route
+            path="/homeroom-attendance"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <HomeroomAttendance />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
+            path="/violations"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Violations />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
+            path="/monitoring"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Monitoring />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
             path="/teachings"
             element={
               <Protected>
@@ -157,6 +191,16 @@ export default function App() {
             element={
               <Protected>
                 <Supervision />
+              </Protected>
+            }
+          />
+          <Route
+            path="/positions"
+            element={
+              <Protected>
+                <AdminOnly>
+                  <Positions />
+                </AdminOnly>
               </Protected>
             }
           />

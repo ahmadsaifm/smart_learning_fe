@@ -24,6 +24,7 @@ export default function AssignmentDetail() {
   const [feedbackInputs, setFeedbackInputs] = useState({});
   const [answerScores, setAnswerScores] = useState({});
   const [questionForm, setQuestionForm] = useState(EMPTY_QUESTION);
+  const [subSearch, setSubSearch] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -222,6 +223,17 @@ export default function AssignmentDetail() {
 
   const mySubmission = assignment.submissions?.find(
     (submission) => submission.student?.id === user.student?.id,
+  );
+
+  const subQuery = subSearch.trim().toLowerCase();
+  const filteredSubmissions = (assignment.submissions || []).filter(
+    (submission) => {
+      if (!subQuery) return true;
+
+      return [submission.student?.user?.name, submission.student?.class?.name]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(subQuery));
+    },
   );
 
   return (
@@ -554,15 +566,27 @@ export default function AssignmentDetail() {
           <div className="panel-head">
             <h3>Pengumpulan siswa</h3>
             <span className="badge">
-              {assignment.submissions?.length || 0} pengumpulan
+              {filteredSubmissions.length} pengumpulan
             </span>
+          </div>
+
+          <div className="filter-bar">
+            <input
+              className="filter-input"
+              value={subSearch}
+              onChange={(event) => setSubSearch(event.target.value)}
+              placeholder="Cari nama siswa"
+              aria-label="Cari pengumpulan siswa"
+            />
           </div>
 
           {!assignment.submissions?.length ? (
             <p className="muted">Belum ada siswa yang mengumpulkan.</p>
+          ) : filteredSubmissions.length === 0 ? (
+            <p className="muted">Tidak ada siswa yang sesuai pencarian.</p>
           ) : (
             <div className="submission-list">
-              {assignment.submissions.map((submission) => (
+              {filteredSubmissions.map((submission) => (
                 <div className="submission-card" key={submission.id}>
                   <div className="submission-head">
                     <div>

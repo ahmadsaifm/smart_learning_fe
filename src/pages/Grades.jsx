@@ -5,6 +5,8 @@ import { api, formatDate } from "../api";
 export default function Grades() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     api
@@ -24,6 +26,24 @@ export default function Grades() {
             scored.length,
         )
       : null;
+
+  const query = search.trim().toLowerCase();
+  const filteredItems = items.filter((item) => {
+    const isScored =
+      item.score !== null && item.score !== undefined;
+
+    if (statusFilter === "scored" && !isScored) return false;
+    if (statusFilter === "unscored" && isScored) return false;
+    if (!query) return true;
+
+    return [
+      item.assignment?.title,
+      item.assignment?.teaching?.subject?.name,
+      item.assignment?.teaching?.class?.name,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -58,11 +78,34 @@ export default function Grades() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar nilai</h3>
-          <span className="badge">{items.length} pengumpulan</span>
+          <span className="badge">{filteredItems.length} pengumpulan</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari tugas atau mapel"
+            aria-label="Cari nilai"
+          />
+
+          <select
+            className="filter-input"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter status penilaian"
+          >
+            <option value="">Semua status</option>
+            <option value="scored">Sudah dinilai</option>
+            <option value="unscored">Belum dinilai</option>
+          </select>
         </div>
 
         {items.length === 0 ? (
           <p className="muted">Belum ada tugas yang dikumpulkan.</p>
+        ) : filteredItems.length === 0 ? (
+          <p className="muted">Tidak ada data yang sesuai filter.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -77,7 +120,7 @@ export default function Grades() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
+                {filteredItems.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <strong>{item.assignment?.title}</strong>

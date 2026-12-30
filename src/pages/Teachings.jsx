@@ -12,6 +12,9 @@ export default function Teachings() {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState("");
+  const [classFilter, setClassFilter] = useState("");
 
   useEffect(() => {
     load();
@@ -94,6 +97,24 @@ export default function Teachings() {
   }
 
   const teachers = users.filter((user) => user.role === "teacher");
+
+  const query = search.trim().toLowerCase();
+  const filteredTeachings = teachings.filter((teaching) => {
+    if (subjectFilter && teaching.subject?.name !== subjectFilter) {
+      return false;
+    }
+
+    if (classFilter && teaching.class?.name !== classFilter) return false;
+    if (!query) return true;
+
+    return [
+      teaching.teacher?.user?.name,
+      teaching.subject?.name,
+      teaching.class?.name,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -187,7 +208,45 @@ export default function Teachings() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengajaran</h3>
-          <span className="badge">{teachings.length} data</span>
+          <span className="badge">{filteredTeachings.length} data</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari guru, mapel, atau kelas"
+            aria-label="Cari pengajaran"
+          />
+
+          <select
+            className="filter-input"
+            value={subjectFilter}
+            onChange={(event) => setSubjectFilter(event.target.value)}
+            aria-label="Filter mata pelajaran"
+          >
+            <option value="">Semua mapel</option>
+            {subjects.map((subject) => (
+              <option key={subject.id} value={subject.name}>
+                {subject.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="filter-input"
+            value={classFilter}
+            onChange={(event) => setClassFilter(event.target.value)}
+            aria-label="Filter kelas"
+          >
+            <option value="">Semua kelas</option>
+            {classes.map((schoolClass) => (
+              <option key={schoolClass.id} value={schoolClass.name}>
+                {schoolClass.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="table-wrap">
@@ -201,7 +260,7 @@ export default function Teachings() {
               </tr>
             </thead>
             <tbody>
-              {teachings.map((teaching) => (
+              {filteredTeachings.map((teaching) => (
                 <tr key={teaching.id}>
                   <td>
                     <strong>{teaching.teacher?.user?.name}</strong>
@@ -230,6 +289,13 @@ export default function Teachings() {
                 <tr>
                   <td colSpan={4} className="muted">
                     Belum ada pengajaran.
+                  </td>
+                </tr>
+              )}
+              {teachings.length > 0 && filteredTeachings.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="muted">
+                    Tidak ada pengajaran yang sesuai filter.
                   </td>
                 </tr>
               )}

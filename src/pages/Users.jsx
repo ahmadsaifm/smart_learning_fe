@@ -19,6 +19,9 @@ export default function Users() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [classFilter, setClassFilter] = useState("");
 
   useEffect(() => {
     load();
@@ -93,6 +96,28 @@ export default function Users() {
       setError(err.message);
     }
   }
+
+  const query = search.trim().toLowerCase();
+  const classOptions = [
+    ...new Set(
+      users
+        .map((item) => item.student?.class?.name)
+        .filter(Boolean),
+    ),
+  ];
+  const filteredUsers = users.filter((item) => {
+    if (roleFilter && item.role !== roleFilter) return false;
+
+    if (classFilter && item.student?.class?.name !== classFilter) {
+      return false;
+    }
+
+    if (!query) return true;
+
+    return [item.name, item.email, item.student?.nisn, item.teacher?.nip]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -210,9 +235,48 @@ export default function Users() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengguna</h3>
-          <span className="badge">{users.length} akun</span>
+          <span className="badge">{filteredUsers.length} akun</span>
         </div>
 
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari nama atau email"
+            aria-label="Cari pengguna"
+          />
+
+          <select
+            className="filter-input"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value)}
+            aria-label="Filter peran"
+          >
+            <option value="">Semua peran</option>
+            <option value="admin">Administrator</option>
+            <option value="teacher">Guru</option>
+            <option value="student">Siswa</option>
+          </select>
+
+          <select
+            className="filter-input"
+            value={classFilter}
+            onChange={(event) => setClassFilter(event.target.value)}
+            aria-label="Filter kelas"
+          >
+            <option value="">Semua kelas</option>
+            {classOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {filteredUsers.length === 0 ? (
+          <p className="muted">Tidak ada pengguna yang sesuai filter.</p>
+        ) : (
         <div className="table-wrap">
           <table>
             <thead>
@@ -225,7 +289,7 @@ export default function Users() {
               </tr>
             </thead>
             <tbody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td>
                     <strong>{user.name}</strong>
@@ -263,6 +327,7 @@ export default function Users() {
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </div>
   );

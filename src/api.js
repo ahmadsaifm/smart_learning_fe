@@ -161,9 +161,9 @@ export const api = {
   myAttendance: () => request("/attendances/mine"),
   mySubmissions: () => request("/submissions/mine"),
 
-  attendances: (teachingId, date) =>
+  attendances: (teachingId, date, month) =>
     request(
-      `/attendances?teachingId=${teachingId}${date ? `&date=${date}` : ""}`,
+      `/attendances?${buildQuery({ teachingId, date, month })}`,
     ),
   saveAttendances: (payload) =>
     request("/attendances", { method: "PUT", body: payload }),
@@ -174,6 +174,35 @@ export const api = {
     request(`/reports/attendance?${buildQuery(params)}`),
   reportsJournals: (params) =>
     request(`/reports/journals?${buildQuery(params)}`),
+
+  dailyAttendances: (classId, date, month) =>
+    request(
+      `/daily-attendances?${buildQuery({ classId, date, month })}`,
+    ),
+  saveDailyAttendances: (payload) =>
+    request("/daily-attendances", { method: "PUT", body: payload }),
+
+  violations: (params) =>
+    request(`/violations${params ? `?${buildQuery(params)}` : ""}`),
+  createViolation: (payload) =>
+    request("/violations", { method: "POST", body: payload }),
+  updateViolation: (id, payload) =>
+    request(`/violations/${id}`, { method: "PUT", body: payload }),
+  deleteViolation: (id) =>
+    request(`/violations/${id}`, { method: "DELETE" }),
+
+  monitoringAttendance: (params) =>
+    request(`/monitoring/attendance?${buildQuery(params)}`),
+  monitoringStudents: (params) =>
+    request(`/monitoring/students?${buildQuery(params)}`),
+
+  staffAssignments: () => request("/staff-assignments"),
+  createStaffAssignment: (payload) =>
+    request("/staff-assignments", { method: "POST", body: payload }),
+  updateStaffAssignment: (id, payload) =>
+    request(`/staff-assignments/${id}`, { method: "PUT", body: payload }),
+  deleteStaffAssignment: (id) =>
+    request(`/staff-assignments/${id}`, { method: "DELETE" }),
 
   supervisions: () => request("/supervisions"),
   createSupervision: (payload) =>
@@ -213,6 +242,20 @@ export const api = {
 
 export function roleLabel(role) {
   return { admin: "Administrator", teacher: "Guru", student: "Siswa" }[role] || role;
+}
+
+export const POSITION_LABELS = {
+  guru: "Guru",
+  wali_kelas: "Wali kelas",
+  bp_bk: "BP/BK",
+  kurikulum: "Kurikulum",
+  kesiswaan: "Kesiswaan",
+  sarpras: "Sarpras",
+  kepala_sekolah: "Kepala sekolah",
+};
+
+export function positionLabel(position) {
+  return POSITION_LABELS[position] || position;
 }
 
 export function formatDate(value) {

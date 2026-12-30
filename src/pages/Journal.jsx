@@ -19,6 +19,7 @@ export default function Journal() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     loadTeachings();
@@ -88,6 +89,15 @@ export default function Journal() {
       setError(err.message);
     }
   }
+
+  const query = search.trim().toLowerCase();
+  const filteredJournals = journals.filter((journal) => {
+    if (!query) return true;
+
+    return [journal.topic, journal.activity, journal.note]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -180,11 +190,23 @@ export default function Journal() {
           <section className="panel">
             <div className="panel-head">
               <h3>Daftar jurnal</h3>
-              <span className="badge">{journals.length} catatan</span>
+              <span className="badge">{filteredJournals.length} catatan</span>
+            </div>
+
+            <div className="filter-bar">
+              <input
+                className="filter-input"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari topik atau kegiatan"
+                aria-label="Cari jurnal"
+              />
             </div>
 
             {journals.length === 0 ? (
               <p className="muted">Belum ada jurnal.</p>
+            ) : filteredJournals.length === 0 ? (
+              <p className="muted">Tidak ada jurnal yang sesuai pencarian.</p>
             ) : (
               <div className="table-wrap">
                 <table>
@@ -198,7 +220,7 @@ export default function Journal() {
                     </tr>
                   </thead>
                   <tbody>
-                    {journals.map((journal) => (
+                    {filteredJournals.map((journal) => (
                       <tr key={journal.id}>
                         <td>{formatDate(journal.date)}</td>
                         <td>

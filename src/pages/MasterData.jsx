@@ -10,6 +10,8 @@ export default function MasterData() {
   const [editingSubject, setEditingSubject] = useState(null);
   const [editValue, setEditValue] = useState("");
   const [error, setError] = useState("");
+  const [classSearch, setClassSearch] = useState("");
+  const [subjectSearch, setSubjectSearch] = useState("");
 
   useEffect(() => {
     load();
@@ -163,6 +165,15 @@ export default function MasterData() {
     );
   }
 
+  const classQuery = classSearch.trim().toLowerCase();
+  const subjectQuery = subjectSearch.trim().toLowerCase();
+  const filteredClasses = classes.filter((item) =>
+    String(item.name || "").toLowerCase().includes(classQuery),
+  );
+  const filteredSubjects = subjects.filter((item) =>
+    String(item.name || "").toLowerCase().includes(subjectQuery),
+  );
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -195,9 +206,24 @@ export default function MasterData() {
             </button>
           </form>
 
+          <div className="filter-bar">
+            <input
+              className="filter-input"
+              value={classSearch}
+              onChange={(event) => setClassSearch(event.target.value)}
+              placeholder="Cari kelas"
+              aria-label="Cari kelas"
+            />
+          </div>
+
           <ul className="simple-list">
-            {classes.map((schoolClass) => renderRow("class", schoolClass))}
+            {filteredClasses.map((schoolClass) =>
+              renderRow("class", schoolClass),
+            )}
             {classes.length === 0 && <li className="muted">Belum ada kelas.</li>}
+            {classes.length > 0 && filteredClasses.length === 0 && (
+              <li className="muted">Tidak ada kelas yang cocok.</li>
+            )}
           </ul>
         </section>
 
@@ -219,10 +245,23 @@ export default function MasterData() {
             </button>
           </form>
 
+          <div className="filter-bar">
+            <input
+              className="filter-input"
+              value={subjectSearch}
+              onChange={(event) => setSubjectSearch(event.target.value)}
+              placeholder="Cari mapel"
+              aria-label="Cari mata pelajaran"
+            />
+          </div>
+
           <ul className="simple-list">
-            {subjects.map((subject) => renderRow("subject", subject))}
+            {filteredSubjects.map((subject) => renderRow("subject", subject))}
             {subjects.length === 0 && (
               <li className="muted">Belum ada mapel.</li>
+            )}
+            {subjects.length > 0 && filteredSubjects.length === 0 && (
+              <li className="muted">Tidak ada mapel yang cocok.</li>
             )}
           </ul>
         </section>

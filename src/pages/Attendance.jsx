@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import AttendanceCalendar, {
+  countAttendanceByDate,
+} from "../components/AttendanceCalendar";
 
 const STATUS_OPTIONS = [
   { value: "present", label: "Hadir" },
@@ -21,6 +24,8 @@ export default function Attendance() {
   const [date, setDate] = useState(todayInput());
   const [students, setStudents] = useState([]);
   const [records, setRecords] = useState({});
+  const [month, setMonth] = useState(todayInput().slice(0, 7));
+  const [calendarCounts, setCalendarCounts] = useState({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -32,6 +37,19 @@ export default function Attendance() {
   useEffect(() => {
     if (teachingId) loadAttendance();
   }, [teachingId, date]);
+
+  useEffect(() => {
+    if (teachingId) loadMonthAttendance();
+  }, [teachingId, month]);
+
+  async function loadMonthAttendance() {
+    try {
+      const list = await api.attendances(teachingId, undefined, month);
+      setCalendarCounts(countAttendanceByDate(list));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   async function loadTeachings() {
     try {
@@ -120,6 +138,7 @@ export default function Attendance() {
       await api.saveAttendances(payload);
       setNotice("Absensi berhasil disimpan.");
       await loadAttendance();
+      await loadMonthAttendance();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -169,6 +188,23 @@ export default function Attendance() {
           </label>
         </div>
       </section>
+
+      {teachingId && (
+        <section className="panel">
+          <div className="panel-head">
+            <h3>Kalender absensi</h3>
+            <span className="badge">{month}</span>
+          </div>
+
+          <AttendanceCalendar
+            month={month}
+            onMonthChange={setMonth}
+            selectedDate={date}
+            onSelectDate={setDate}
+            counts={calendarCounts}
+          />
+        </section>
+      )}
 
       {teachingId && (
         <section className="panel">

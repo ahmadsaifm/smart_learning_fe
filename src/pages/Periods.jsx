@@ -19,6 +19,7 @@ export default function Periods() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     load();
@@ -86,6 +87,11 @@ export default function Periods() {
       setError(err.message);
     }
   }
+
+  const query = search.trim().toLowerCase();
+  const filteredPeriods = periods.filter((period) =>
+    String(period.name || "").toLowerCase().includes(query),
+  );
 
   return (
     <div className="stack">
@@ -159,11 +165,23 @@ export default function Periods() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar tahun ajaran</h3>
-          <span className="badge">{periods.length} periode</span>
+          <span className="badge">{filteredPeriods.length} periode</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari nama periode"
+            aria-label="Cari tahun ajaran"
+          />
         </div>
 
         {periods.length === 0 ? (
           <p className="muted">Belum ada tahun ajaran.</p>
+        ) : filteredPeriods.length === 0 ? (
+          <p className="muted">Tidak ada periode yang sesuai pencarian.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -177,7 +195,7 @@ export default function Periods() {
                 </tr>
               </thead>
               <tbody>
-                {periods.map((period) => (
+                {filteredPeriods.map((period) => (
                   <tr key={period.id}>
                     <td>
                       <strong>{period.name}</strong>

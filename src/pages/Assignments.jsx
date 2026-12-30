@@ -33,6 +33,9 @@ export default function Assignments() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState("");
 
   useEffect(() => {
     load();
@@ -162,6 +165,42 @@ export default function Assignments() {
     }
   }
 
+  const query = search.trim().toLowerCase();
+  const classOptions = [
+    ...new Set(
+      assignments.map((item) => item.teaching?.class?.name).filter(Boolean),
+    ),
+  ];
+  const subjectOptions = [
+    ...new Set(
+      assignments.map((item) => item.teaching?.subject?.name).filter(Boolean),
+    ),
+  ];
+  const filteredAssignments = assignments.filter((assignment) => {
+    if (classFilter && assignment.teaching?.class?.name !== classFilter) {
+      return false;
+    }
+
+    if (
+      subjectFilter &&
+      assignment.teaching?.subject?.name !== subjectFilter
+    ) {
+      return false;
+    }
+
+    if (!query) return true;
+
+    return [
+      assignment.title,
+      assignment.description,
+      assignment.teaching?.subject?.name,
+      assignment.teaching?.class?.name,
+      assignment.teaching?.teacher?.user?.name,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -285,11 +324,51 @@ export default function Assignments() {
       <section className="panel">
         <div className="panel-head">
           <h3>Semua tugas</h3>
-          <span className="badge">{assignments.length} tugas</span>
+          <span className="badge">{filteredAssignments.length} tugas</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari judul tugas"
+            aria-label="Cari tugas"
+          />
+
+          <select
+            className="filter-input"
+            value={classFilter}
+            onChange={(event) => setClassFilter(event.target.value)}
+            aria-label="Filter kelas"
+          >
+            <option value="">Semua kelas</option>
+            {classOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="filter-input"
+            value={subjectFilter}
+            onChange={(event) => setSubjectFilter(event.target.value)}
+            aria-label="Filter mata pelajaran"
+          >
+            <option value="">Semua mapel</option>
+            {subjectOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {assignments.length === 0 ? (
           <p className="muted">Belum ada tugas.</p>
+        ) : filteredAssignments.length === 0 ? (
+          <p className="muted">Tidak ada tugas yang sesuai filter.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -305,7 +384,7 @@ export default function Assignments() {
                 </tr>
               </thead>
               <tbody>
-                {assignments.map((assignment) => (
+                {filteredAssignments.map((assignment) => (
                   <tr key={assignment.id}>
                     <td>
                       <strong>{assignment.title}</strong>

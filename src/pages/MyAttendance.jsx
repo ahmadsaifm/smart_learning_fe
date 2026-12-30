@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import AttendanceCalendar, {
+  countAttendanceByDate,
+} from "../components/AttendanceCalendar";
 
 const STATUS_LABELS = {
   present: "Hadir",
@@ -26,6 +29,12 @@ function dateOnly(value) {
 export default function MyAttendance() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
+  const [month, setMonth] = useState(
+    new Date().toISOString().slice(0, 7),
+  );
+  const [selectedDate, setSelectedDate] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     api
@@ -34,10 +43,29 @@ export default function MyAttendance() {
       .catch((err) => setError(err.message));
   }, []);
 
-  const counts = items.reduce((acc, item) => {
+  const counts = countAttendanceByDate(items);
+  const summary = items.reduce((acc, item) => {
     acc[item.status] = (acc[item.status] || 0) + 1;
     return acc;
   }, {});
+
+  const query = search.trim().toLowerCase();
+
+  const filtered = items.filter((item) => {
+    const dateKey = String(item.date || "").slice(0, 10);
+
+    if (selectedDate && dateKey !== selectedDate) return false;
+    if (statusFilter && item.status !== statusFilter) return false;
+    if (!query) return true;
+
+    return [
+      item.teaching?.subject?.name,
+      item.teaching?.class?.name,
+      item.note,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -45,18 +73,41 @@ export default function MyAttendance() {
         <div>
           <h2>Kehadiran Saya</h2>
           <p className="muted">
-            Riwayat kehadiran per mata pelajaran
+            Kalender dan riwayat kehadiran per mata pelajaran
           </p>
         </div>
       </div>
 
       {error && <div className="alert error">{error}</div>}
 
+      <section className="panel">
+        <div className="panel-head">
+          <h3>Kalender kehadiran</h3>
+          {selectedDate && (
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => setSelectedDate("")}
+            >
+              Semua tanggal
+            </button>
+          )}
+        </div>
+
+        <AttendanceCalendar
+          month={month}
+          onMonthChange={setMonth}
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+          counts={counts}
+        />
+      </section>
+
       <section className="stat-grid">
         {STATUS_ORDER.map((status) => (
           <div className="stat-card" key={status}>
             <span className="stat-label">{STATUS_LABELS[status]}</span>
-            <strong>{counts[status] || 0}</strong>
+            <strong>{summary[status] || 0}</strong>
           </div>
         ))}
       </section>
@@ -64,11 +115,35 @@ export default function MyAttendance() {
       <section className="panel">
         <div className="panel-head">
           <h3>Riwayat kehadiran</h3>
-          <span className="badge">{items.length} catatan</span>
+          <span className="badge">{filtered.length} catatan</span>
         </div>
 
-        {items.length === 0 ? (
-          <p className="muted">Belum ada catatan kehadiran.</p>
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari mapel atau catatan"
+            aria-label="Cari mata pelajaran atau catatan"
+          />
+
+          <select
+            className="filter-input"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter status kehadiran"
+          >
+            <option value="">Semua status</option>
+            {STATUS_ORDER.map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {filtered.length === 0 ? (
+          <p className="muted">Tidak ada catatan kehadiran untuk filter ini.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -82,7 +157,7 @@ export default function MyAttendance() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
+                {filtered.map((item) => (
                   <tr key={item.id}>
                     <td>{dateOnly(item.date)}</td>
                     <td>

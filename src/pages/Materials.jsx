@@ -20,6 +20,9 @@ export default function Materials() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState("");
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -78,6 +81,42 @@ export default function Materials() {
       setSaving(false);
     }
   }
+
+  const query = search.trim().toLowerCase();
+  const classOptions = [
+    ...new Set(
+      materials.map((item) => item.teaching?.class?.name).filter(Boolean),
+    ),
+  ];
+  const subjectOptions = [
+    ...new Set(
+      materials.map((item) => item.teaching?.subject?.name).filter(Boolean),
+    ),
+  ];
+  const filteredMaterials = materials.filter((material) => {
+    if (classFilter && material.teaching?.class?.name !== classFilter) {
+      return false;
+    }
+
+    if (
+      subjectFilter &&
+      material.teaching?.subject?.name !== subjectFilter
+    ) {
+      return false;
+    }
+
+    if (!query) return true;
+
+    return [
+      material.title,
+      material.description,
+      material.teaching?.subject?.name,
+      material.teaching?.class?.name,
+      material.teaching?.teacher?.user?.name,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
 
   return (
     <div className="stack">
@@ -173,11 +212,51 @@ export default function Materials() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar materi</h3>
-          <span className="badge">{materials.length} materi</span>
+          <span className="badge">{filteredMaterials.length} materi</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari judul materi"
+            aria-label="Cari materi"
+          />
+
+          <select
+            className="filter-input"
+            value={classFilter}
+            onChange={(event) => setClassFilter(event.target.value)}
+            aria-label="Filter kelas"
+          >
+            <option value="">Semua kelas</option>
+            {classOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="filter-input"
+            value={subjectFilter}
+            onChange={(event) => setSubjectFilter(event.target.value)}
+            aria-label="Filter mata pelajaran"
+          >
+            <option value="">Semua mapel</option>
+            {subjectOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {materials.length === 0 ? (
           <p className="muted">Belum ada materi.</p>
+        ) : filteredMaterials.length === 0 ? (
+          <p className="muted">Tidak ada materi yang sesuai filter.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -192,7 +271,7 @@ export default function Materials() {
                 </tr>
               </thead>
               <tbody>
-                {materials.map((material) => (
+                {filteredMaterials.map((material) => (
                   <tr key={material.id}>
                     <td>
                       <strong>{material.title}</strong>

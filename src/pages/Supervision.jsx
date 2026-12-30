@@ -38,6 +38,8 @@ export default function Supervision() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     load();
@@ -142,6 +144,22 @@ export default function Supervision() {
     );
   }
 
+  const query = search.trim().toLowerCase();
+  const filteredSupervisions = supervisions.filter((supervision) => {
+    if (statusFilter && supervision.status !== statusFilter) return false;
+    if (!query) return true;
+
+    return [
+      supervision.title,
+      supervision.supervisor?.name,
+      supervision.target?.name,
+      supervision.findings,
+      supervision.followUp,
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(query));
+  });
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -235,11 +253,37 @@ export default function Supervision() {
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengawasan</h3>
-          <span className="badge">{supervisions.length} catatan</span>
+          <span className="badge">{filteredSupervisions.length} catatan</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            className="filter-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari judul atau nama"
+            aria-label="Cari pengawasan"
+          />
+
+          <select
+            className="filter-input"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter status pengawasan"
+          >
+            <option value="">Semua status</option>
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {supervisions.length === 0 ? (
           <p className="muted">Belum ada catatan pengawasan.</p>
+        ) : filteredSupervisions.length === 0 ? (
+          <p className="muted">Tidak ada pengawasan yang sesuai filter.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -256,7 +300,7 @@ export default function Supervision() {
                 </tr>
               </thead>
               <tbody>
-                {supervisions.map((supervision) => (
+                {filteredSupervisions.map((supervision) => (
                   <tr key={supervision.id}>
                     <td>
                       <strong>{supervision.supervisor?.name}</strong>
