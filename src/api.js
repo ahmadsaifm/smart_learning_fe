@@ -12,6 +12,26 @@ export function setToken(token) {
   }
 }
 
+export async function uploadFile(file) {
+  const form = new FormData();
+  form.append("file", file);
+
+  const token = getToken();
+  const response = await fetch("/api/uploads", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok || payload.success === false) {
+    throw new Error(payload.message || "Upload file gagal");
+  }
+
+  return payload.data;
+}
+
 async function request(path, { method = "GET", body, token = getToken() } = {}) {
   const headers = {};
 
@@ -78,6 +98,18 @@ export const api = {
   assignment: (id) => request(`/assignments/${id}`),
   createAssignment: (payload) =>
     request("/assignments", { method: "POST", body: payload }),
+
+  questions: (assignmentId) =>
+    request(`/assignments/${assignmentId}/questions`),
+  createQuestion: (assignmentId, payload) =>
+    request(`/assignments/${assignmentId}/questions`, {
+      method: "POST",
+      body: payload,
+    }),
+  deleteQuestion: (assignmentId, questionId) =>
+    request(`/assignments/${assignmentId}/questions/${questionId}`, {
+      method: "DELETE",
+    }),
   updateAssignment: (id, payload) =>
     request(`/assignments/${id}`, { method: "PUT", body: payload }),
   deleteAssignment: (id) =>
@@ -120,8 +152,16 @@ export const api = {
     request(`/submissions/assignment/${assignmentId}`),
   createSubmission: (payload) =>
     request("/submissions", { method: "POST", body: payload }),
-  scoreSubmission: (id, score) =>
-    request(`/submissions/${id}/score`, { method: "PATCH", body: { score } }),
+  scoreSubmission: (id, score, feedback) =>
+    request(`/submissions/${id}/score`, {
+      method: "PATCH",
+      body: { score, feedback },
+    }),
+  gradeAnswer: (submissionId, answerId, finalScore) =>
+    request(`/submissions/${submissionId}/answers/${answerId}`, {
+      method: "PATCH",
+      body: { finalScore },
+    }),
 };
 
 export function roleLabel(role) {

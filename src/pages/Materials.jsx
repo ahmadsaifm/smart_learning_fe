@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { api, formatDate } from "../api";
+import { useEffect, useRef, useState } from "react";
+import { api, formatDate, uploadFile } from "../api";
 import { useAuth } from "../auth";
 
 const emptyForm = {
@@ -16,9 +16,11 @@ export default function Materials() {
   const [materials, setMaterials] = useState([]);
   const [teachings, setTeachings] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const fileInput = useRef(null);
 
   useEffect(() => {
     load();
@@ -55,8 +57,19 @@ export default function Materials() {
     setSaving(true);
 
     try {
-      await api.createMaterial(form);
+      let fileUrl = form.fileUrl;
+
+      if (file) {
+        const uploaded = await uploadFile(file);
+        fileUrl = uploaded.url;
+      }
+
+      await api.createMaterial({ ...form, fileUrl });
       setForm(emptyForm);
+      setFile(null);
+
+      if (fileInput.current) fileInput.current.value = "";
+
       setNotice("Materi berhasil ditambahkan.");
       await load();
     } catch (err) {
@@ -134,6 +147,17 @@ export default function Materials() {
                 value={form.fileUrl}
                 onChange={updateField}
                 placeholder="https://…"
+              />
+            </label>
+
+            <label className="field span-2">
+              <span>Upload file (opsional, maks 20 MB)</span>
+              <input
+                type="file"
+                ref={fileInput}
+                onChange={(event) =>
+                  setFile(event.target.files?.[0] || null)
+                }
               />
             </label>
           </div>

@@ -9,6 +9,7 @@ const emptyForm = {
   description: "",
   fileUrl: "",
   deadline: "",
+  type: "file",
 };
 
 function toLocalInput(value) {
@@ -103,6 +104,7 @@ export default function Assignments() {
       description: assignment.description || "",
       fileUrl: assignment.fileUrl || "",
       deadline: assignment.deadline ? toLocalInput(assignment.deadline) : "",
+      type: assignment.type || "file",
     });
   }
 
@@ -124,6 +126,7 @@ export default function Assignments() {
         description: form.description,
         fileUrl: form.fileUrl,
         deadline: new Date(form.deadline).toISOString(),
+        type: form.type,
       };
 
       if (editingId) {
@@ -221,6 +224,18 @@ export default function Assignments() {
                 rows={3}
                 placeholder="Instruksi pengerjaan"
               />
+            </label>
+
+            <label className="field">
+              <span>Tipe tugas</span>
+              <select
+                name="type"
+                value={form.type}
+                onChange={updateField}
+              >
+                <option value="file">File / upload jawaban</option>
+                <option value="test">Tes / soal online</option>
+              </select>
             </label>
 
             <label className="field">
