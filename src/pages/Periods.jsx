@@ -93,7 +93,7 @@ export default function Periods() {
         <div>
           <h2>Tahun Ajaran</h2>
           <p className="muted">
-            Periode aktif dipakai otomatis untuk tugas, absensi, dan jurnal baru.
+            Periode aktif dipakai otomatis untuk tugas, absensi, dan jurnal baru
           </p>
         </div>
       </div>

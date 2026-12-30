@@ -100,7 +100,7 @@ export default function Users() {
         <div>
           <h2>Pengguna</h2>
           <p className="muted">
-            Kelola akun guru, siswa, dan administrator.
+            Kelola akun guru, siswa, dan administrator
           </p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function Login() {
   const { user, loading, login } = useAuth();
@@ -30,46 +31,86 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <div className="brand login-brand">
-          <span className="brand-mark">SS</span>
-          <div>
-            <strong>Smart School</strong>
-            <small>Learning Platform</small>
+      <ThemeToggle className="login-theme-toggle" />
+
+      <div className="login-shell">
+        <section className="login-intro">
+          <div className="brand login-brand">
+            <span className="brand-mark">SS</span>
+            <div>
+              <strong>Smart School</strong>
+              <small>Administrasi & KBM</small>
+            </div>
           </div>
-        </div>
 
-        <h2>Masuk ke akun Anda</h2>
-        <p className="muted">Gunakan email dan password yang diberikan administrator.</p>
+          <h1>Administrasi sekolah dan kegiatan belajar dalam satu sistem</h1>
 
-        {error && <div className="alert error">{error}</div>}
+          <p className="login-copy">
+            Materi, tugas, absensi, jurnal mengajar, nilai, sampai rekap rapor
+            tercatat di tempat yang sama.
+          </p>
 
-        <label className="field">
-          <span>Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="nama@sekolah.sch.id"
-            required
-          />
-        </label>
+          <div className="ledger-card" aria-hidden="true">
+            <div className="ledger-head">
+              <span>X IPA 1 · Matematika</span>
+              <span>2026/2027</span>
+            </div>
+            <ul className="ledger-list">
+              <li>
+                <span>Andi Pratama</span>
+                <span>88</span>
+              </li>
+              <li>
+                <span>Bunga Lestari</span>
+                <span>92</span>
+              </li>
+              <li>
+                <span>Citra Dewi</span>
+                <span>–</span>
+              </li>
+            </ul>
+            <div className="ledger-total">
+              <span>Rata-rata</span>
+              <span>90</span>
+            </div>
+          </div>
+        </section>
 
-        <label className="field">
-          <span>Password</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="••••••••"
-            required
-          />
-        </label>
+        <form className="login-card" onSubmit={handleSubmit}>
+          <h2>Masuk</h2>
+          <p className="muted">
+            Gunakan email dan password dari administrator sekolah
+          </p>
 
-        <button type="submit" className="btn primary" disabled={submitting}>
-          {submitting ? "Memproses…" : "Masuk"}
-        </button>
-      </form>
+          {error && <div className="alert error">{error}</div>}
+
+          <label className="field">
+            <span>Email</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nama@sekolah.sch.id"
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="••••••••"
+              required
+            />
+          </label>
+
+          <button type="submit" className="btn primary" disabled={submitting}>
+            {submitting ? "Memproses…" : "Masuk"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

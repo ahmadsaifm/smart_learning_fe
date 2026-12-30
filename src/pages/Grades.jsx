@@ -31,7 +31,7 @@ export default function Grades() {
         <div>
           <h2>Nilai Saya</h2>
           <p className="muted">
-            Daftar tugas yang sudah dikumpulkan beserta nilainya.
+            Daftar tugas yang sudah dikumpulkan beserta nilainya
           </p>
         </div>
       </div>

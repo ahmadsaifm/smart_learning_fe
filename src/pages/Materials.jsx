@@ -86,8 +86,8 @@ export default function Materials() {
           <h2>Materi</h2>
           <p className="muted">
             {canCreate
-              ? "Bagikan materi untuk pengajaran yang Anda ampu."
-              : "Materi yang dibagikan guru untuk kelas Anda."}
+              ? "Bagikan materi untuk pengajaran yang Anda ampu"
+              : "Materi yang dibagikan guru untuk kelas Anda"}
           </p>
         </div>
       </div>

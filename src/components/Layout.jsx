@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { roleLabel } from "../api";
 import { useAuth } from "../auth";
+import ThemeToggle from "./ThemeToggle";
 
 const menu = [
   { to: "/", label: "Dashboard", roles: ["admin", "teacher", "student"] },
@@ -10,6 +11,7 @@ const menu = [
   { to: "/grades", label: "Nilai", roles: ["student"] },
   { to: "/attendance", label: "Absensi", roles: ["admin", "teacher"] },
   { to: "/journal", label: "Jurnal", roles: ["admin", "teacher"] },
+  { to: "/reports", label: "Laporan", roles: ["admin", "teacher"] },
   { to: "/supervision", label: "Pengawasan", roles: ["admin", "teacher", "student"] },
   { to: "/teachings", label: "Pengajaran", roles: ["admin"] },
   { to: "/periods", label: "Tahun Ajaran", roles: ["admin"] },
@@ -24,12 +26,16 @@ export default function Layout({ children }) {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Lewati ke konten utama
+      </a>
+
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark">SS</span>
           <div>
             <strong>Smart School</strong>
-            <small>Learning Platform</small>
+            <small>Administrasi & KBM</small>
           </div>
         </div>
 
@@ -56,17 +62,20 @@ export default function Layout({ children }) {
 
       <div className="main-area">
         <header className="topbar">
-          <div>
-            <p className="topbar-hello">Selamat datang,</p>
-            <h1>{user.name}</h1>
-          </div>
+          <h1>{user.name}</h1>
 
-          <button type="button" className="btn ghost" onClick={logout}>
-            Keluar
-          </button>
+          <div className="topbar-actions">
+            <ThemeToggle />
+
+            <button type="button" className="btn ghost" onClick={logout}>
+              Keluar
+            </button>
+          </div>
         </header>
 
-        <main className="content">{children}</main>
+        <main id="main-content" className="content">
+          {children}
+        </main>
       </div>
     </div>
   );

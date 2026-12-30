@@ -45,7 +45,7 @@ export default function MyAttendance() {
         <div>
           <h2>Kehadiran Saya</h2>
           <p className="muted">
-            Riwayat kehadiran per mata pelajaran.
+            Riwayat kehadiran per mata pelajaran
           </p>
         </div>
       </div>

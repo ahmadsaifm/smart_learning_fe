@@ -68,17 +68,26 @@ export default function Dashboard() {
     <div className="stack">
       {error && <div className="alert error">{error}</div>}
 
-      <section className="hero">
+      <section className="page-head">
         <div>
-          <p className="eyebrow">{roleLabel(user.role)}</p>
-          <h2>Selamat datang, {user.name}</h2>
+          <h2>
+            {user.role === "student"
+              ? "Dashboard siswa"
+              : user.role === "teacher"
+                ? "Dashboard guru"
+                : "Dashboard sekolah"}
+          </h2>
           <p className="muted">
             {user.role === "student"
-              ? "Lihat tugas kelasmu, kehadiran, dan nilai dalam satu tempat."
-              : "Pantau tugas, pengumpulan, dan data akademik dari satu tempat."}
+              ? user.student?.class?.name
+                ? `Tugas, kehadiran, dan nilai kelas ${user.student.class.name}`
+                : "Tugas, kehadiran, dan nilai saya"
+              : user.role === "teacher"
+                ? "Tugas dan deadline pengajaranmu"
+                : "Tugas, pengguna, dan kelas sekolah"}
           </p>
         </div>
-        <Link className="btn primary" to="/assignments">
+        <Link className="btn accent" to="/assignments">
           {user.role === "student" ? "Tugas saya" : "Lihat tugas"}
         </Link>
       </section>
@@ -140,7 +149,7 @@ export default function Dashboard() {
         </div>
 
         {upcoming.length === 0 ? (
-          <p className="muted">Belum ada tugas dengan deadline mendatang.</p>
+          <p className="muted">Belum ada tugas dengan deadline mendatang</p>
         ) : (
           <ul className="deadline-list">
             {upcoming

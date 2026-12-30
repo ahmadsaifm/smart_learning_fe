@@ -149,7 +149,7 @@ export default function Supervision() {
           <h2>Pengawasan</h2>
           <p className="muted">
             Catatan pengawasan berjenjang: admin dapat mengawasi semua peran,
-            guru mengawasi siswa.
+            guru mengawasi siswa
           </p>
         </div>
       </div>

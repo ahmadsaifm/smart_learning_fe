@@ -169,8 +169,8 @@ export default function Assignments() {
           <h2>Daftar Tugas</h2>
           <p className="muted">
             {canCreate
-              ? "Buat tugas baru dan pantau pengumpulan siswa."
-              : "Lihat tugas yang diberikan guru dan kumpulkan sebelum deadline."}
+              ? "Buat tugas baru dan pantau pengumpulan siswa"
+              : "Lihat tugas yang diberikan guru dan kumpulkan sebelum deadline"}
           </p>
         </div>
       </div>

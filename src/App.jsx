@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
+import { ThemeProvider } from "./theme";
 import Layout from "./components/Layout";
 import AssignmentDetail from "./pages/AssignmentDetail";
 import Assignments from "./pages/Assignments";
@@ -12,6 +13,7 @@ import MyAttendance from "./pages/MyAttendance";
 import MasterData from "./pages/MasterData";
 import Materials from "./pages/Materials";
 import Periods from "./pages/Periods";
+import Reports from "./pages/Reports";
 import Supervision from "./pages/Supervision";
 import Teachings from "./pages/Teachings";
 import Users from "./pages/Users";
@@ -53,7 +55,8 @@ function StudentOnly({ children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -140,6 +143,16 @@ export default function App() {
             }
           />
           <Route
+            path="/reports"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Reports />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
             path="/supervision"
             element={
               <Protected>
@@ -179,7 +192,8 @@ export default function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

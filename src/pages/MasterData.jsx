@@ -169,7 +169,7 @@ export default function MasterData() {
         <div>
           <h2>Kelas & Mapel</h2>
           <p className="muted">
-            Data dasar yang dipakai untuk pengajaran dan tugas.
+            Data dasar yang dipakai untuk pengajaran dan tugas
           </p>
         </div>
       </div>

@@ -32,6 +32,46 @@ export async function uploadFile(file) {
   return payload.data;
 }
 
+function buildQuery(params) {
+  const query = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      query.append(key, value);
+    }
+  }
+
+  return query.toString();
+}
+
+export async function downloadReport(path, params, format) {
+  const query = buildQuery({ ...params, format });
+  const token = getToken();
+
+  const response = await fetch(`/api${path}?${query}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload.message || "Gagal mengunduh laporan");
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = match ? match[1] : `laporan.${format}`;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 async function request(path, { method = "GET", body, token = getToken() } = {}) {
   const headers = {};
 
@@ -127,6 +167,13 @@ export const api = {
     ),
   saveAttendances: (payload) =>
     request("/attendances", { method: "PUT", body: payload }),
+
+  reportsGrades: (params) =>
+    request(`/reports/grades?${buildQuery(params)}`),
+  reportsAttendance: (params) =>
+    request(`/reports/attendance?${buildQuery(params)}`),
+  reportsJournals: (params) =>
+    request(`/reports/journals?${buildQuery(params)}`),
 
   supervisions: () => request("/supervisions"),
   createSupervision: (payload) =>

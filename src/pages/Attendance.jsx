@@ -133,7 +133,7 @@ export default function Attendance() {
         <div>
           <h2>Absensi</h2>
           <p className="muted">
-            Isi kehadiran siswa per kelas dan tanggal.
+            Isi kehadiran siswa per kelas dan tanggal
           </p>
         </div>
       </div>

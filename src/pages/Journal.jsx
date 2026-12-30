@@ -95,7 +95,7 @@ export default function Journal() {
         <div>
           <h2>Jurnal Mengajar</h2>
           <p className="muted">
-            Catat topik dan kegiatan pembelajaran per pertemuan.
+            Catat topik dan kegiatan pembelajaran per pertemuan
           </p>
         </div>
       </div>

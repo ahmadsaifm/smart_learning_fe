@@ -101,7 +101,7 @@ export default function Teachings() {
         <div>
           <h2>Pengajaran</h2>
           <p className="muted">
-            Pasangkan guru, mata pelajaran, dan kelas.
+            Pasangkan guru, mata pelajaran, dan kelas
           </p>
         </div>
       </div>
