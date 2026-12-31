@@ -1,57 +1,206 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { positionLabel, roleLabel } from "../api";
 import { useAuth } from "../auth";
 import ThemeToggle from "./ThemeToggle";
 
+const GROUPS = [
+  { id: "pembelajaran", label: "Pembelajaran" },
+  { id: "kelas", label: "Kelas & Kesiswaan" },
+  { id: "kurikulum", label: "Kurikulum" },
+  { id: "sarpras", label: "Sarpras" },
+  { id: "laporan", label: "Laporan & Pembinaan" },
+  { id: "administrasi", label: "Administrasi Sistem" },
+];
+
 const menu = [
   { to: "/", label: "Dashboard", roles: ["admin", "teacher", "student"] },
-  { to: "/materials", label: "Materi", roles: ["admin", "teacher", "student"] },
-  { to: "/assignments", label: "Tugas", roles: ["admin", "teacher", "student"] },
-  { to: "/my-attendance", label: "Kehadiran", roles: ["student"] },
-  { to: "/grades", label: "Nilai", roles: ["student"] },
-  { to: "/attendance", label: "Absensi", roles: ["admin", "teacher"] },
-  { to: "/journal", label: "Jurnal", roles: ["admin", "teacher"] },
+  {
+    to: "/materials",
+    label: "Materi",
+    roles: ["admin", "teacher", "student"],
+    group: "pembelajaran",
+  },
+  {
+    to: "/assignments",
+    label: "Tugas",
+    roles: ["admin", "teacher", "student"],
+    group: "pembelajaran",
+  },
+  {
+    to: "/my-attendance",
+    label: "Kehadiran",
+    roles: ["student"],
+    group: "pembelajaran",
+  },
+  {
+    to: "/grades",
+    label: "Nilai",
+    roles: ["student"],
+    group: "pembelajaran",
+  },
+  {
+    to: "/attendance",
+    label: "Absensi",
+    roles: ["admin", "teacher"],
+    group: "pembelajaran",
+  },
+  {
+    to: "/journal",
+    label: "Jurnal",
+    roles: ["admin", "teacher"],
+    group: "pembelajaran",
+  },
   {
     to: "/teaching-documents",
     label: "Administrasi Pembelajaran",
     roles: ["admin", "teacher"],
+    group: "pembelajaran",
   },
   {
     to: "/homeroom-attendance",
     label: "Absensi Kelas",
     roles: ["admin", "teacher"],
     positions: ["wali_kelas"],
+    group: "kelas",
   },
-  { to: "/violations", label: "Pelanggaran", roles: ["admin", "teacher"] },
+  {
+    to: "/violations",
+    label: "Pelanggaran",
+    roles: ["admin", "teacher"],
+    group: "kelas",
+  },
   {
     to: "/monitoring",
     label: "Monitoring",
     roles: ["admin", "teacher"],
     positions: ["wali_kelas", "bp_bk", "kesiswaan"],
+    group: "kelas",
+  },
+  {
+    to: "/schedules",
+    label: "Jadwal Pelajaran",
+    roles: ["admin", "teacher"],
+    positions: ["kurikulum"],
+    group: "kurikulum",
   },
   {
     to: "/monitoring-kbm",
     label: "Monitoring KBM",
     roles: ["admin", "teacher"],
     positions: ["kurikulum"],
+    group: "kurikulum",
   },
-  { to: "/reports", label: "Laporan", roles: ["admin", "teacher"] },
-  { to: "/supervision", label: "Pengawasan", roles: ["admin", "teacher", "student"] },
-  { to: "/teachings", label: "Pengajaran", roles: ["admin"] },
   {
-    to: "/schedules",
-    label: "Jadwal Pelajaran",
+    to: "/inventory",
+    label: "Inventaris",
     roles: ["admin", "teacher"],
-    positions: ["kurikulum"],
+    positions: ["sarpras"],
+    group: "sarpras",
   },
-  { to: "/periods", label: "Tahun Ajaran", roles: ["admin"] },
-  { to: "/positions", label: "Jabatan", roles: ["admin"] },
-  { to: "/master", label: "Kelas & Mapel", roles: ["admin"] },
-  { to: "/users", label: "Pengguna", roles: ["admin"] },
+  {
+    to: "/procurements",
+    label: "Pengadaan & Pengajuan",
+    roles: ["admin", "teacher"],
+    positions: ["sarpras"],
+    group: "sarpras",
+  },
+  {
+    to: "/reports",
+    label: "Laporan",
+    roles: ["admin", "teacher"],
+    group: "laporan",
+  },
+  {
+    to: "/supervision",
+    label: "Pengawasan",
+    roles: ["admin", "teacher", "student"],
+    group: "laporan",
+  },
+  {
+    to: "/teachings",
+    label: "Pengajaran",
+    roles: ["admin"],
+    group: "administrasi",
+  },
+  {
+    to: "/periods",
+    label: "Tahun Ajaran",
+    roles: ["admin"],
+    group: "administrasi",
+  },
+  {
+    to: "/positions",
+    label: "Jabatan",
+    roles: ["admin"],
+    group: "administrasi",
+  },
+  {
+    to: "/master",
+    label: "Kelas & Mapel",
+    roles: ["admin"],
+    group: "administrasi",
+  },
+  {
+    to: "/users",
+    label: "Pengguna",
+    roles: ["admin"],
+    group: "administrasi",
+  },
 ];
+
+function NavGroup({ group, items, pathname }) {
+  const containsActive = items.some(
+    (item) =>
+      pathname === item.to ||
+      (item.to !== "/" && pathname.startsWith(`${item.to}/`)),
+  );
+  const [open, setOpen] = useState(containsActive);
+
+  useEffect(() => {
+    if (containsActive) setOpen(true);
+  }, [containsActive]);
+
+  return (
+    <div className="nav-group">
+      <button
+        type="button"
+        className={`nav-group-toggle${containsActive ? " has-active" : ""}`}
+        onClick={() => setOpen((previous) => !previous)}
+        aria-expanded={open}
+      >
+        <span>{group.label}</span>
+        <span
+          className={`nav-group-chevron${open ? " open" : ""}`}
+          aria-hidden="true"
+        >
+          ›
+        </span>
+      </button>
+
+      {open && (
+        <div className="nav-group-items">
+          {items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
+  const location = useLocation();
 
   const items = menu.filter((item) => {
     if (!item.roles.includes(user.role)) return false;
@@ -62,6 +211,12 @@ export default function Layout({ children }) {
       user.positions?.includes(position),
     );
   });
+
+  const standalone = items.filter((item) => !item.group);
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: items.filter((item) => item.group === group.id),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <div className="app-shell">
@@ -79,7 +234,7 @@ export default function Layout({ children }) {
         </div>
 
         <nav>
-          {items.map((item) => (
+          {standalone.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -92,15 +247,24 @@ export default function Layout({ children }) {
             </NavLink>
           ))}
 
-          <NavLink
-            to="/guide"
-            className={({ isActive }) =>
-              isActive ? "nav-link nav-guide active" : "nav-link nav-guide"
-            }
-          >
-            Panduan Penggunaan
-          </NavLink>
+          {groups.map((group) => (
+            <NavGroup
+              key={group.id}
+              group={group}
+              items={group.items}
+              pathname={location.pathname}
+            />
+          ))}
         </nav>
+
+        <NavLink
+          to="/guide"
+          className={({ isActive }) =>
+            isActive ? "nav-link nav-guide active" : "nav-link nav-guide"
+          }
+        >
+          Panduan Penggunaan
+        </NavLink>
 
         <div className="sidebar-footer">
           <span className="role-chip">{roleLabel(user.role)}</span>

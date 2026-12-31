@@ -113,6 +113,28 @@ const GUIDES = [
     ],
   },
   {
+    title: "Inventaris",
+    access: "Sarpras & Admin",
+    roles: ["admin", "teacher"],
+    positions: ["sarpras"],
+    steps: [
+      "Isi kode unik, nama, kategori, lokasi (Sekolah/Kelas + pilih kelas bila lokasi kelas), jumlah, kondisi, tanggal perolehan, dan catatan lalu Simpan barang.",
+      "Ringkasan di atas menampilkan total barang, kondisi (Baik/Rusak ringan/Rusak berat), dan jumlah per lokasi.",
+      "Filter tabel dengan pencarian, lokasi, kondisi, atau kelas; Ubah/Hapus per baris.",
+    ],
+  },
+  {
+    title: "Pengadaan & Pengajuan",
+    access: "Sarpras & Admin",
+    roles: ["admin", "teacher"],
+    positions: ["sarpras"],
+    steps: [
+      "Isi judul, deskripsi, estimasi biaya (Rp), dan status Draft/Diajukan lalu Simpan pengajuan.",
+      "Klik Ubah untuk mengubah isi pengajuan; klik Ajukan pada baris Draft untuk mengubah status menjadi Diajukan siap di-approve kepala sekolah.",
+      "Status Disetujui/Ditolak hanya bisa muncul lewat alur approval (Fase 7).",
+    ],
+  },
+  {
     title: "Absensi Kelas",
     access: "Wali Kelas & Admin",
     roles: ["admin", "teacher"],
@@ -221,6 +243,7 @@ const GENERAL_TIPS = [
   "Setiap tabel punya filter: kotak cari dan dropdown (kelas, mapel, status); jumlah data mengikuti hasil filter.",
   "Kalender di sisi kanan: klik tanggal untuk memilih/memfilter, tombol ‹ › pindah bulan, dan tombol Semua tanggal untuk mereset.",
   "Tombol Keluar di kanan atas mengakhiri sesi.",
+  "Menu sidebar dikelompokkan per tugas/jabatan (Pembelajaran, Kelas & Kesiswaan, Kurikulum, Sarpras, Laporan & Pembinaan, Administrasi Sistem) sebagai dropdown; klik judul grup untuk buka/tutup, grup halaman aktif terbuka otomatis.",
 ];
 
 const WORKFLOW = [

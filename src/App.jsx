@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import Grades from "./pages/Grades";
 import Guide from "./pages/Guide";
 import HomeroomAttendance from "./pages/HomeroomAttendance";
+import Inventory from "./pages/Inventory";
 import Journal from "./pages/Journal";
 import Monitoring from "./pages/Monitoring";
 import MonitoringKbm from "./pages/MonitoringKbm";
@@ -21,6 +22,7 @@ import MasterData from "./pages/MasterData";
 import Materials from "./pages/Materials";
 import Periods from "./pages/Periods";
 import Positions from "./pages/Positions";
+import Procurements from "./pages/Procurements";
 import Reports from "./pages/Reports";
 import Supervision from "./pages/Supervision";
 import Teachings from "./pages/Teachings";
@@ -67,6 +69,18 @@ function AdminOrKurikulum({ children }) {
   const allowed =
     user.role === "admin" ||
     (user.role === "teacher" && user.positions?.includes("kurikulum"));
+
+  if (!allowed) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function AdminOrSarpras({ children }) {
+  const { user } = useAuth();
+
+  const allowed =
+    user.role === "admin" ||
+    (user.role === "teacher" && user.positions?.includes("sarpras"));
 
   if (!allowed) return <Navigate to="/" replace />;
 
@@ -277,6 +291,26 @@ export default function App() {
                 <AdminOrKurikulum>
                   <MonitoringKbm />
                 </AdminOrKurikulum>
+              </Protected>
+            }
+          />
+          <Route
+            path="/inventory"
+            element={
+              <Protected>
+                <AdminOrSarpras>
+                  <Inventory />
+                </AdminOrSarpras>
+              </Protected>
+            }
+          />
+          <Route
+            path="/procurements"
+            element={
+              <Protected>
+                <AdminOrSarpras>
+                  <Procurements />
+                </AdminOrSarpras>
               </Protected>
             }
           />

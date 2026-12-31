@@ -199,6 +199,23 @@ export const api = {
     request(`/monitoring/kbm?${buildQuery(params)}`),
   monitoringMaterials: (params) =>
     request(`/monitoring/materials?${buildQuery(params)}`),
+  monitoringInventory: () => request("/monitoring/inventory"),
+
+  inventoryItems: (params) =>
+    request(`/inventory-items?${buildQuery(params || {})}`),
+  createInventoryItem: (payload) =>
+    request("/inventory-items", { method: "POST", body: payload }),
+  updateInventoryItem: (id, payload) =>
+    request(`/inventory-items/${id}`, { method: "PUT", body: payload }),
+  deleteInventoryItem: (id) =>
+    request(`/inventory-items/${id}`, { method: "DELETE" }),
+
+  procurementRequests: (params) =>
+    request(`/procurement-requests?${buildQuery(params || {})}`),
+  createProcurement: (payload) =>
+    request("/procurement-requests", { method: "POST", body: payload }),
+  updateProcurement: (id, payload) =>
+    request(`/procurement-requests/${id}`, { method: "PUT", body: payload }),
 
   schedules: (params) =>
     request(`/schedules?${buildQuery(params || {})}`),
