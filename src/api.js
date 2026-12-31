@@ -195,6 +195,28 @@ export const api = {
     request(`/monitoring/attendance?${buildQuery(params)}`),
   monitoringStudents: (params) =>
     request(`/monitoring/students?${buildQuery(params)}`),
+  monitoringKbm: (params) =>
+    request(`/monitoring/kbm?${buildQuery(params)}`),
+  monitoringMaterials: (params) =>
+    request(`/monitoring/materials?${buildQuery(params)}`),
+
+  schedules: (params) =>
+    request(`/schedules?${buildQuery(params || {})}`),
+  createSchedule: (payload) =>
+    request("/schedules", { method: "POST", body: payload }),
+  updateSchedule: (id, payload) =>
+    request(`/schedules/${id}`, { method: "PUT", body: payload }),
+  deleteSchedule: (id) =>
+    request(`/schedules/${id}`, { method: "DELETE" }),
+
+  teachingDocuments: (params) =>
+    request(`/teaching-documents?${buildQuery(params || {})}`),
+  createTeachingDocument: (payload) =>
+    request("/teaching-documents", { method: "POST", body: payload }),
+  updateTeachingDocument: (id, payload) =>
+    request(`/teaching-documents/${id}`, { method: "PUT", body: payload }),
+  deleteTeachingDocument: (id) =>
+    request(`/teaching-documents/${id}`, { method: "DELETE" }),
 
   staffAssignments: () => request("/staff-assignments"),
   createStaffAssignment: (payload) =>

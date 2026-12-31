@@ -81,6 +81,38 @@ const GUIDES = [
     ],
   },
   {
+    title: "Administrasi Pembelajaran",
+    access: "Guru & Admin (verifikasi: Kurikulum/Admin)",
+    roles: ["admin", "teacher"],
+    steps: [
+      "Guru: pilih pengajaran, isi judul & jenis dokumen (RPP/Modul Ajar/Silabus), tempel link atau unggah file (maks 20 MB), lalu Simpan dokumen.",
+      "Kurikulum/admin: klik Ubah untuk mengubah status verifikasi (Draft/Diajukan/Disetujui/Ditolak).",
+      "Filter dengan pencarian, pengajaran, jenis dokumen, atau status.",
+    ],
+  },
+  {
+    title: "Jadwal Pelajaran",
+    access: "Kurikulum & Admin",
+    roles: ["admin", "teacher"],
+    positions: ["kurikulum"],
+    steps: [
+      "Pilih pengajaran, hari, jam mulai/selesai, dan ruang, lalu klik Simpan jadwal.",
+      "Sistem menolak jadwal yang bentrok untuk guru atau kelas yang sama pada hari dan jam beririsan.",
+      "Gunakan Ubah/Hapus pada baris; filter berdasarkan kelas, hari, atau cari mapel/guru/ruang.",
+    ],
+  },
+  {
+    title: "Monitoring KBM",
+    access: "Kurikulum & Admin",
+    roles: ["admin", "teacher"],
+    positions: ["kurikulum"],
+    steps: [
+      "Tab Ringkasan KBM: lihat angka pertemuan, absensi, jurnal, dokumen, materi, dan tugas per guru/kelas.",
+      "Tab Materi: lihat daftar materi per kelas/mapel yang dibagikan guru.",
+      "Filter dengan pilihan kelas/mapel dan kotak pencarian.",
+    ],
+  },
+  {
     title: "Absensi Kelas",
     access: "Wali Kelas & Admin",
     roles: ["admin", "teacher"],

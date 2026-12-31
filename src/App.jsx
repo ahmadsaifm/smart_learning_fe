@@ -11,6 +11,9 @@ import Guide from "./pages/Guide";
 import HomeroomAttendance from "./pages/HomeroomAttendance";
 import Journal from "./pages/Journal";
 import Monitoring from "./pages/Monitoring";
+import MonitoringKbm from "./pages/MonitoringKbm";
+import Schedules from "./pages/Schedules";
+import TeachingDocuments from "./pages/TeachingDocuments";
 import Violations from "./pages/Violations";
 import Login from "./pages/Login";
 import MyAttendance from "./pages/MyAttendance";
@@ -54,6 +57,18 @@ function StudentOnly({ children }) {
   const { user } = useAuth();
 
   if (user.role !== "student") return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function AdminOrKurikulum({ children }) {
+  const { user } = useAuth();
+
+  const allowed =
+    user.role === "admin" ||
+    (user.role === "teacher" && user.positions?.includes("kurikulum"));
+
+  if (!allowed) return <Navigate to="/" replace />;
 
   return children;
 }
@@ -232,6 +247,36 @@ export default function App() {
                 <AdminOnly>
                   <Users />
                 </AdminOnly>
+              </Protected>
+            }
+          />
+          <Route
+            path="/schedules"
+            element={
+              <Protected>
+                <AdminOrKurikulum>
+                  <Schedules />
+                </AdminOrKurikulum>
+              </Protected>
+            }
+          />
+          <Route
+            path="/teaching-documents"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <TeachingDocuments />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
+            path="/monitoring-kbm"
+            element={
+              <Protected>
+                <AdminOrKurikulum>
+                  <MonitoringKbm />
+                </AdminOrKurikulum>
               </Protected>
             }
           />

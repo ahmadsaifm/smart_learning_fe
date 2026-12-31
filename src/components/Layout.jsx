@@ -12,6 +12,11 @@ const menu = [
   { to: "/attendance", label: "Absensi", roles: ["admin", "teacher"] },
   { to: "/journal", label: "Jurnal", roles: ["admin", "teacher"] },
   {
+    to: "/teaching-documents",
+    label: "Administrasi Pembelajaran",
+    roles: ["admin", "teacher"],
+  },
+  {
     to: "/homeroom-attendance",
     label: "Absensi Kelas",
     roles: ["admin", "teacher"],
@@ -24,9 +29,21 @@ const menu = [
     roles: ["admin", "teacher"],
     positions: ["wali_kelas", "bp_bk", "kesiswaan"],
   },
+  {
+    to: "/monitoring-kbm",
+    label: "Monitoring KBM",
+    roles: ["admin", "teacher"],
+    positions: ["kurikulum"],
+  },
   { to: "/reports", label: "Laporan", roles: ["admin", "teacher"] },
   { to: "/supervision", label: "Pengawasan", roles: ["admin", "teacher", "student"] },
   { to: "/teachings", label: "Pengajaran", roles: ["admin"] },
+  {
+    to: "/schedules",
+    label: "Jadwal Pelajaran",
+    roles: ["admin", "teacher"],
+    positions: ["kurikulum"],
+  },
   { to: "/periods", label: "Tahun Ajaran", roles: ["admin"] },
   { to: "/positions", label: "Jabatan", roles: ["admin"] },
   { to: "/master", label: "Kelas & Mapel", roles: ["admin"] },
