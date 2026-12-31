@@ -113,6 +113,46 @@ const GUIDES = [
     ],
   },
   {
+    title: "Ringkasan Sekolah",
+    access: "Kepala Sekolah & Admin",
+    roles: ["admin", "teacher"],
+    positions: ["kepala_sekolah"],
+    steps: [
+      "Lihat ringkasan KBM & administrasi: guru, siswa, pengajaran, materi, tugas, pengumpulan, absensi KBM, dan jurnal.",
+      "Lihat ringkasan kesiswaan, sarpras, dan approval: pelanggaran terbuka/selesai, total barang, barang rusak, approval menunggu, pengajuan diajukan.",
+      "Tabel status approval/pengadaan/inventaris dan daftar aktivitas terbaru dari audit log tampil di bawahnya.",
+    ],
+  },
+  {
+    title: "Approval",
+    access: "Approver, Kepala Sekolah, Pengaju & Admin",
+    roles: ["admin", "teacher"],
+    positions: [
+      "wali_kelas",
+      "bp_bk",
+      "kesiswaan",
+      "kurikulum",
+      "sarpras",
+      "kepala_sekolah",
+    ],
+    steps: [
+      "Buat pengajuan sesuai jabatan: kegiatan kelas (wali kelas), penanganan pelanggaran (BP/BK), atau laporan program (wakil kepala sekolah/kurikulum/kesiswaan/sarpras/BP-BK).",
+      "Dokumen pembelajaran dan pengadaan barang otomatis membuat pengajuan approval saat diajukan.",
+      "Klik Detail untuk melihat tahap approval; approver melihat tombol Setujui/Tolak dengan catatan (catatan wajib saat menolak).",
+      "Tahap berjalan berurutan: Kurikulum → Kepala sekolah untuk dokumen; Kesiswaan → Kepala sekolah untuk kegiatan; Kepala sekolah untuk pengadaan/pelanggaran/laporan program.",
+      "Semua pengajuan milik Anda dan pengajuan yang menjadi kewenangan jabatan Anda tampil di daftar; gunakan filter status dan jenis.",
+    ],
+  },
+  {
+    title: "Audit Log",
+    access: "Admin",
+    roles: ["admin"],
+    steps: [
+      "Lihat riwayat aksi penting: buat, ubah, hapus, setujui, tolak beserta pengguna, entitas, dan detailnya.",
+      "Cari berdasarkan pengguna/entitas/judul atau filter aksi.",
+    ],
+  },
+  {
     title: "Inventaris",
     access: "Sarpras & Admin",
     roles: ["admin", "teacher"],
@@ -243,7 +283,8 @@ const GENERAL_TIPS = [
   "Setiap tabel punya filter: kotak cari dan dropdown (kelas, mapel, status); jumlah data mengikuti hasil filter.",
   "Kalender di sisi kanan: klik tanggal untuk memilih/memfilter, tombol ‹ › pindah bulan, dan tombol Semua tanggal untuk mereset.",
   "Tombol Keluar di kanan atas mengakhiri sesi.",
-  "Menu sidebar dikelompokkan per tugas/jabatan (Pembelajaran, Kelas & Kesiswaan, Kurikulum, Sarpras, Laporan & Pembinaan, Administrasi Sistem) sebagai dropdown; klik judul grup untuk buka/tutup, grup halaman aktif terbuka otomatis.",
+  "Menu sidebar dikelompokkan per tugas/jabatan (Pembelajaran, Kelas & Kesiswaan, Kurikulum, Kepala Sekolah, Sarpras, Laporan & Pembinaan, Administrasi Sistem) sebagai dropdown; klik judul grup untuk buka/tutup, grup halaman aktif terbuka otomatis.",
+  "Lonceng di topbar menampilkan notifikasi (badge merah untuk yang belum dibaca); klik item untuk membuka halaman terkait, atau Tandai semua dibaca.",
 ];
 
 const WORKFLOW = [

@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { positionLabel, roleLabel } from "../api";
 import { useAuth } from "../auth";
+import NotificationBell from "./NotificationBell";
 import ThemeToggle from "./ThemeToggle";
 
 const GROUPS = [
   { id: "pembelajaran", label: "Pembelajaran" },
   { id: "kelas", label: "Kelas & Kesiswaan" },
   { id: "kurikulum", label: "Kurikulum" },
+  { id: "kepsek", label: "Kepala Sekolah" },
   { id: "sarpras", label: "Sarpras" },
   { id: "laporan", label: "Laporan & Pembinaan" },
   { id: "administrasi", label: "Administrasi Sistem" },
@@ -92,6 +94,27 @@ const menu = [
     group: "kurikulum",
   },
   {
+    to: "/overview",
+    label: "Ringkasan Sekolah",
+    roles: ["admin", "teacher"],
+    positions: ["kepala_sekolah"],
+    group: "kepsek",
+  },
+  {
+    to: "/approvals",
+    label: "Approval",
+    roles: ["admin", "teacher"],
+    positions: [
+      "wali_kelas",
+      "bp_bk",
+      "kesiswaan",
+      "kurikulum",
+      "sarpras",
+      "kepala_sekolah",
+    ],
+    group: "kepsek",
+  },
+  {
     to: "/inventory",
     label: "Inventaris",
     roles: ["admin", "teacher"],
@@ -144,6 +167,12 @@ const menu = [
   {
     to: "/users",
     label: "Pengguna",
+    roles: ["admin"],
+    group: "administrasi",
+  },
+  {
+    to: "/audit-log",
+    label: "Audit Log",
     roles: ["admin"],
     group: "administrasi",
   },
@@ -282,6 +311,7 @@ export default function Layout({ children }) {
           <h1>{user.name}</h1>
 
           <div className="topbar-actions">
+            <NotificationBell />
             <ThemeToggle />
 
             <button type="button" className="btn ghost" onClick={logout}>

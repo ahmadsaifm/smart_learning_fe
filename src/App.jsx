@@ -2,8 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
 import { ThemeProvider } from "./theme";
 import Layout from "./components/Layout";
+import Approval from "./pages/Approvals";
 import AssignmentDetail from "./pages/AssignmentDetail";
 import Assignments from "./pages/Assignments";
+import AuditLog from "./pages/AuditLog";
 import Attendance from "./pages/Attendance";
 import Dashboard from "./pages/Dashboard";
 import Grades from "./pages/Grades";
@@ -13,6 +15,7 @@ import Inventory from "./pages/Inventory";
 import Journal from "./pages/Journal";
 import Monitoring from "./pages/Monitoring";
 import MonitoringKbm from "./pages/MonitoringKbm";
+import Overview from "./pages/Overview";
 import Schedules from "./pages/Schedules";
 import TeachingDocuments from "./pages/TeachingDocuments";
 import Violations from "./pages/Violations";
@@ -81,6 +84,18 @@ function AdminOrSarpras({ children }) {
   const allowed =
     user.role === "admin" ||
     (user.role === "teacher" && user.positions?.includes("sarpras"));
+
+  if (!allowed) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function AdminOrKepalaSekolah({ children }) {
+  const { user } = useAuth();
+
+  const allowed =
+    user.role === "admin" ||
+    (user.role === "teacher" && user.positions?.includes("kepala_sekolah"));
 
   if (!allowed) return <Navigate to="/" replace />;
 
@@ -311,6 +326,36 @@ export default function App() {
                 <AdminOrSarpras>
                   <Procurements />
                 </AdminOrSarpras>
+              </Protected>
+            }
+          />
+          <Route
+            path="/overview"
+            element={
+              <Protected>
+                <AdminOrKepalaSekolah>
+                  <Overview />
+                </AdminOrKepalaSekolah>
+              </Protected>
+            }
+          />
+          <Route
+            path="/approvals"
+            element={
+              <Protected>
+                <AdminOrTeacher>
+                  <Approval />
+                </AdminOrTeacher>
+              </Protected>
+            }
+          />
+          <Route
+            path="/audit-log"
+            element={
+              <Protected>
+                <AdminOnly>
+                  <AuditLog />
+                </AdminOnly>
               </Protected>
             }
           />

@@ -200,6 +200,7 @@ export const api = {
   monitoringMaterials: (params) =>
     request(`/monitoring/materials?${buildQuery(params)}`),
   monitoringInventory: () => request("/monitoring/inventory"),
+  monitoringOverview: () => request("/monitoring/overview"),
 
   inventoryItems: (params) =>
     request(`/inventory-items?${buildQuery(params || {})}`),
@@ -216,6 +217,22 @@ export const api = {
     request("/procurement-requests", { method: "POST", body: payload }),
   updateProcurement: (id, payload) =>
     request(`/procurement-requests/${id}`, { method: "PUT", body: payload }),
+
+  approvals: (params) =>
+    request(`/approvals?${buildQuery(params || {})}`),
+  createApproval: (payload) =>
+    request("/approvals", { method: "POST", body: payload }),
+  decideApproval: (id, payload) =>
+    request(`/approvals/${id}/decide`, { method: "PATCH", body: payload }),
+
+  notifications: () => request("/notifications"),
+  markNotificationRead: (id) =>
+    request(`/notifications/${id}/read`, { method: "PATCH" }),
+  markAllNotificationsRead: () =>
+    request("/notifications/read-all", { method: "PATCH" }),
+
+  auditLogs: (params) =>
+    request(`/audit-logs?${buildQuery(params || {})}`),
 
   schedules: (params) =>
     request(`/schedules?${buildQuery(params || {})}`),
