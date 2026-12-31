@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, formatDate, positionLabel } from "../api";
 import { useAuth } from "../auth";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const TYPE_LABELS = {
   teaching_document: "Administrasi pembelajaran",
@@ -70,6 +73,7 @@ export default function Approvals() {
   const [selectedId, setSelectedId] = useState("");
   const [decisionNote, setDecisionNote] = useState("");
   const [deciding, setDeciding] = useState(false);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -186,6 +190,15 @@ export default function Approvals() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredApprovals.length / PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const visibleApprovals = filteredApprovals.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   function stepSummary(request) {
     if (request.status !== "pending") return STATUS_LABELS[request.status];
@@ -346,7 +359,7 @@ export default function Approvals() {
                 </tr>
               </thead>
               <tbody>
-                {filteredApprovals.map((request) => (
+                {visibleApprovals.map((request) => (
                   <tr key={request.id}>
                     <td>
                       <strong>{request.title}</strong>
@@ -392,6 +405,14 @@ export default function Approvals() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredApprovals.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
 
       {selected && (

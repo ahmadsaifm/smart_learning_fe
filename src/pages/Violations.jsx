@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const STATUS_OPTIONS = [
   { value: "reported", label: "Dilaporkan" },
@@ -44,6 +47,7 @@ export default function Violations() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -167,6 +171,16 @@ export default function Violations() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredViolations.length / PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const visibleViolations = filteredViolations.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -372,7 +386,7 @@ export default function Violations() {
                 </tr>
               </thead>
               <tbody>
-                {filteredViolations.map((violation) => (
+                {visibleViolations.map((violation) => (
                   <tr key={violation.id}>
                     <td>{formatDate(violation.date)}</td>
                     <td>
@@ -423,6 +437,14 @@ export default function Violations() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredViolations.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
     </div>
   );

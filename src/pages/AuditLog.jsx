@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 15;
 
 const ACTION_LABELS = {
   create: "Buat",
@@ -22,6 +25,7 @@ export default function AuditLog() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [actionFilter, setActionFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     api
@@ -49,6 +53,12 @@ export default function AuditLog() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleLogs = filteredLogs.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -110,7 +120,7 @@ export default function AuditLog() {
                 </tr>
               </thead>
               <tbody>
-                {filteredLogs.map((log) => (
+                {visibleLogs.map((log) => (
                   <tr key={log.id}>
                     <td>{formatDate(log.createdAt)}</td>
                     <td>
@@ -145,6 +155,14 @@ export default function AuditLog() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredLogs.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
     </div>
   );

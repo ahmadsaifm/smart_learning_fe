@@ -4,6 +4,9 @@ import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
 import CalendarPanel from "../components/CalendarPanel";
 import { currentMonth, localDateKey } from "../components/Calendar";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const emptyForm = {
   teachingId: "",
@@ -40,6 +43,7 @@ export default function Assignments() {
   const [subjectFilter, setSubjectFilter] = useState("");
   const [month, setMonth] = useState(currentMonth());
   const [dateFilter, setDateFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -223,6 +227,16 @@ export default function Assignments() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredAssignments.length / PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const visibleAssignments = filteredAssignments.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -434,7 +448,7 @@ export default function Assignments() {
                 </tr>
               </thead>
               <tbody>
-                {filteredAssignments.map((assignment) => (
+                {visibleAssignments.map((assignment) => (
                   <tr key={assignment.id}>
                     <td>
                       <strong>{assignment.title}</strong>
@@ -483,6 +497,14 @@ export default function Assignments() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredAssignments.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
         </div>
       </div>

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, formatDate, roleLabel } from "../api";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const emptyForm = {
   name: "",
@@ -22,6 +25,7 @@ export default function Users() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -119,6 +123,13 @@ export default function Users() {
       .some((value) => String(value).toLowerCase().includes(query));
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleUsers = filteredUsers.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -165,9 +176,13 @@ export default function Users() {
               name="password"
               value={form.password}
               onChange={updateField}
-              minLength={6}
+              minLength={8}
+              title="Minimal 8 karakter, mengandung huruf dan angka"
               required
             />
+            <small className="cell-sub">
+              Minimal 8 karakter, mengandung huruf dan angka
+            </small>
           </label>
 
           <label className="field">
@@ -289,7 +304,7 @@ export default function Users() {
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map((user) => (
+              {visibleUsers.map((user) => (
                 <tr key={user.id}>
                   <td>
                     <strong>{user.name}</strong>
@@ -328,6 +343,14 @@ export default function Users() {
           </table>
         </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredUsers.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
     </div>
   );

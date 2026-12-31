@@ -3,6 +3,9 @@ import { api, formatDate, uploadFile } from "../api";
 import { useAuth } from "../auth";
 import CalendarPanel from "../components/CalendarPanel";
 import { currentMonth, localDateKey } from "../components/Calendar";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const emptyForm = {
   teachingId: "",
@@ -27,6 +30,7 @@ export default function Materials() {
   const [subjectFilter, setSubjectFilter] = useState("");
   const [month, setMonth] = useState(currentMonth());
   const [dateFilter, setDateFilter] = useState("");
+  const [page, setPage] = useState(1);
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -140,6 +144,16 @@ export default function Materials() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredMaterials.length / PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const visibleMaterials = filteredMaterials.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -321,7 +335,7 @@ export default function Materials() {
                 </tr>
               </thead>
               <tbody>
-                {filteredMaterials.map((material) => (
+                {visibleMaterials.map((material) => (
                   <tr key={material.id}>
                     <td>
                       <strong>{material.title}</strong>
@@ -355,6 +369,14 @@ export default function Materials() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredMaterials.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
         </div>
       </div>

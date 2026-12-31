@@ -928,6 +928,22 @@ td strong {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Pagination */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pagination-actions {
+  display: flex;
+  gap: 6px;
+}
+
 /* Notifications */
 
 .notif-wrap {

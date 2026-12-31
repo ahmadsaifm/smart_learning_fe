@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const LOCATIONS = [
   { value: "school", label: "Sekolah" },
@@ -65,6 +68,7 @@ export default function Inventory() {
   const [locationFilter, setLocationFilter] = useState("");
   const [conditionFilter, setConditionFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -199,6 +203,13 @@ export default function Inventory() {
         { label: "Lokasi kelas", value: summary.byLocation.class },
       ]
     : [];
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleItems = filteredItems.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -446,7 +457,7 @@ export default function Inventory() {
                 </tr>
               </thead>
               <tbody>
-                {filteredItems.map((item) => (
+                {visibleItems.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <span className="mono">{item.code}</span>
@@ -503,6 +514,14 @@ export default function Inventory() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredItems.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
     </div>
   );

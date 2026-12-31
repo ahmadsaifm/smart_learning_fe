@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
+import Pagination from "../components/Pagination";
+
+const PAGE_SIZE = 10;
 
 const STATUSES = [
   { value: "draft", label: "Draft" },
@@ -43,6 +46,7 @@ export default function Procurements() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     load();
@@ -140,6 +144,16 @@ export default function Procurements() {
     accumulator[request.status] = (accumulator[request.status] || 0) + 1;
     return accumulator;
   }, {});
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRequests.length / PAGE_SIZE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const visibleRequests = filteredRequests.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="stack">
@@ -288,7 +302,7 @@ export default function Procurements() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRequests.map((request) => {
+                {visibleRequests.map((request) => {
                   const editable = ["draft", "submitted"].includes(
                     request.status,
                   );
@@ -347,6 +361,14 @@ export default function Procurements() {
             </table>
           </div>
         )}
+
+        <Pagination
+          page={safePage}
+          pageCount={totalPages}
+          total={filteredRequests.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </section>
     </div>
   );
