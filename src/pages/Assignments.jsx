@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
+import CalendarPanel from "../components/CalendarPanel";
+import { currentMonth, localDateKey } from "../components/Calendar";
 
 const emptyForm = {
   teachingId: "",
@@ -36,6 +38,8 @@ export default function Assignments() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
+  const [month, setMonth] = useState(currentMonth());
+  const [dateFilter, setDateFilter] = useState("");
 
   useEffect(() => {
     load();
@@ -176,7 +180,26 @@ export default function Assignments() {
       assignments.map((item) => item.teaching?.subject?.name).filter(Boolean),
     ),
   ];
+  const deadlineCounts = assignments.reduce((accumulator, item) => {
+    const key = localDateKey(item.deadline);
+
+    if (!key) return accumulator;
+
+    accumulator[key] = (accumulator[key] || 0) + 1;
+
+    return accumulator;
+  }, {});
+  const calendarMarks = Object.fromEntries(
+    Object.entries(deadlineCounts).map(([key, count]) => [
+      key,
+      [{ tone: "accent", label: "Deadline", count }],
+    ]),
+  );
   const filteredAssignments = assignments.filter((assignment) => {
+    if (dateFilter && localDateKey(assignment.deadline) !== dateFilter) {
+      return false;
+    }
+
     if (classFilter && assignment.teaching?.class?.name !== classFilter) {
       return false;
     }
@@ -217,6 +240,33 @@ export default function Assignments() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
+      <div className="side-layout">
+        <CalendarPanel
+          className="calendar-side"
+          title="Kalender tugas"
+          badge={dateFilter ? undefined : month}
+          action={
+            dateFilter ? (
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => setDateFilter("")}
+              >
+                Semua tanggal
+              </button>
+            ) : null
+          }
+          month={month}
+          onMonthChange={setMonth}
+          selectedDate={dateFilter}
+          onSelectDate={(value) =>
+            setDateFilter((previous) => (previous === value ? "" : value))
+          }
+          marks={calendarMarks}
+          legend={[{ tone: "accent", label: "Deadline tugas" }]}
+        />
+
+        <div className="stack side-main">
       {canCreate && (
         <form className="panel" onSubmit={handleSubmit}>
           <h3 className="panel-title">
@@ -434,6 +484,8 @@ export default function Assignments() {
           </div>
         )}
       </section>
+        </div>
+      </div>
     </div>
   );
 }

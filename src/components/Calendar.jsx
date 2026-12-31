@@ -1,14 +1,22 @@
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
-const DOT_ITEMS = [
-  { key: "present", label: "Hadir" },
-  { key: "late", label: "Terlambat" },
-  { key: "excused", label: "Izin" },
-  { key: "absent", label: "Alpa" },
-];
-
 function pad(value) {
   return String(value).padStart(2, "0");
+}
+
+export function currentMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+}
+
+export function localDateKey(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function splitMonth(month) {
@@ -24,43 +32,19 @@ function shiftMonth(month, delta) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
 }
 
-export function countAttendanceByDate(records) {
-  const counts = {};
-
-  for (const record of records || []) {
-    const key = String(record.date || "").slice(0, 10);
-
-    if (!key) continue;
-
-    const entry = counts[key] || {
-      present: 0,
-      late: 0,
-      excused: 0,
-      absent: 0,
-    };
-
-    if (entry[record.status] !== undefined) {
-      entry[record.status] += 1;
-    }
-
-    counts[key] = entry;
-  }
-
-  return counts;
-}
-
-export default function AttendanceCalendar({
+export default function Calendar({
   month,
   onMonthChange,
   selectedDate,
   onSelectDate,
-  counts = {},
+  marks = {},
+  legend = [],
 }) {
   const { year, monthIndex } = splitMonth(month);
   const firstDay = new Date(year, monthIndex, 1);
   const offset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = localDateKey(new Date());
   const monthLabel = firstDay.toLocaleDateString("id-ID", {
     month: "long",
     year: "numeric",
@@ -119,13 +103,14 @@ export default function AttendanceCalendar({
           }
 
           const key = `${month}-${pad(day)}`;
-          const entry = counts[key];
-          const activeStatuses = entry
-            ? DOT_ITEMS.filter((item) => (entry[item.key] || 0) > 0)
-            : [];
-          const description = entry
-            ? `${key}: ${activeStatuses
-                .map((item) => `${item.label} ${entry[item.key]}`)
+          const activeMarkers = marks[key] || [];
+          const description = activeMarkers.length
+            ? `${key}: ${activeMarkers
+                .map((marker) =>
+                  marker.count
+                    ? `${marker.label} ${marker.count}`
+                    : marker.label,
+                )
                 .join(", ")}`
             : key;
           const selected = selectedDate === key;
@@ -144,10 +129,10 @@ export default function AttendanceCalendar({
             >
               <span className="calendar-day-number">{day}</span>
               <span className="calendar-dots" aria-hidden="true">
-                {activeStatuses.map((item) => (
+                {activeMarkers.map((marker, markerIndex) => (
                   <span
-                    key={item.key}
-                    className={`calendar-dot ${item.key}`}
+                    key={`${marker.tone}-${markerIndex}`}
+                    className={`calendar-dot ${marker.tone}`}
                   />
                 ))}
               </span>
@@ -156,17 +141,19 @@ export default function AttendanceCalendar({
         })}
       </div>
 
-      <div className="calendar-legend">
-        {DOT_ITEMS.map((item) => (
-          <span key={item.key}>
-            <span
-              className={`calendar-dot ${item.key}`}
-              aria-hidden="true"
-            />
-            {item.label}
-          </span>
-        ))}
-      </div>
+      {legend.length > 0 && (
+        <div className="calendar-legend">
+          {legend.map((item) => (
+            <span key={item.tone}>
+              <span
+                className={`calendar-dot ${item.tone}`}
+                aria-hidden="true"
+              />
+              {item.label}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

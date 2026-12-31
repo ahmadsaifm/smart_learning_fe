@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api, formatDate, uploadFile } from "../api";
 import { useAuth } from "../auth";
+import CalendarPanel from "../components/CalendarPanel";
+import { currentMonth, localDateKey } from "../components/Calendar";
 
 const emptyForm = {
   teachingId: "",
@@ -23,6 +25,8 @@ export default function Materials() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
+  const [month, setMonth] = useState(currentMonth());
+  const [dateFilter, setDateFilter] = useState("");
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -93,7 +97,26 @@ export default function Materials() {
       materials.map((item) => item.teaching?.subject?.name).filter(Boolean),
     ),
   ];
+  const uploadCounts = materials.reduce((accumulator, item) => {
+    const key = localDateKey(item.createdAt);
+
+    if (!key) return accumulator;
+
+    accumulator[key] = (accumulator[key] || 0) + 1;
+
+    return accumulator;
+  }, {});
+  const calendarMarks = Object.fromEntries(
+    Object.entries(uploadCounts).map(([key, count]) => [
+      key,
+      [{ tone: "accent", label: "Materi", count }],
+    ]),
+  );
   const filteredMaterials = materials.filter((material) => {
+    if (dateFilter && localDateKey(material.createdAt) !== dateFilter) {
+      return false;
+    }
+
     if (classFilter && material.teaching?.class?.name !== classFilter) {
       return false;
     }
@@ -134,6 +157,33 @@ export default function Materials() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
+      <div className="side-layout">
+        <CalendarPanel
+          className="calendar-side"
+          title="Kalender materi"
+          badge={dateFilter ? undefined : month}
+          action={
+            dateFilter ? (
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => setDateFilter("")}
+              >
+                Semua tanggal
+              </button>
+            ) : null
+          }
+          month={month}
+          onMonthChange={setMonth}
+          selectedDate={dateFilter}
+          onSelectDate={(value) =>
+            setDateFilter((previous) => (previous === value ? "" : value))
+          }
+          marks={calendarMarks}
+          legend={[{ tone: "accent", label: "Tanggal unggah materi" }]}
+        />
+
+        <div className="stack side-main">
       {canCreate && (
         <form className="panel" onSubmit={handleSubmit}>
           <h3 className="panel-title">Tambah materi</h3>
@@ -306,6 +356,8 @@ export default function Materials() {
           </div>
         )}
       </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import AttendanceCalendar, {
+import CalendarPanel from "../components/CalendarPanel";
+import { currentMonth } from "../components/Calendar";
+import {
+  ATTENDANCE_LEGEND,
+  buildAttendanceMarks,
   countAttendanceByDate,
-} from "../components/AttendanceCalendar";
+} from "../components/attendanceMarks";
 
 const STATUS_OPTIONS = [
   { value: "present", label: "Hadir" },
@@ -24,7 +28,7 @@ export default function HomeroomAttendance() {
   const [date, setDate] = useState(todayInput());
   const [students, setStudents] = useState([]);
   const [records, setRecords] = useState({});
-  const [month, setMonth] = useState(todayInput().slice(0, 7));
+  const [month, setMonth] = useState(currentMonth());
   const [calendarCounts, setCalendarCounts] = useState({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -205,24 +209,20 @@ export default function HomeroomAttendance() {
           </section>
 
           {classId && (
-            <section className="panel">
-              <div className="panel-head">
-                <h3>Kalender absensi kelas</h3>
-                <span className="badge">{month}</span>
-              </div>
-
-              <AttendanceCalendar
+            <div className="side-layout">
+              <CalendarPanel
+                className="calendar-side"
+                title="Kalender absensi kelas"
+                badge={month}
                 month={month}
                 onMonthChange={setMonth}
                 selectedDate={date}
                 onSelectDate={setDate}
-                counts={calendarCounts}
+                marks={buildAttendanceMarks(calendarCounts)}
+                legend={ATTENDANCE_LEGEND}
               />
-            </section>
-          )}
 
-          {classId && (
-            <section className="panel">
+              <section className="panel side-main">
               <div className="panel-head">
                 <h3>Daftar siswa</h3>
                 <span className="badge">{students.length} siswa</span>
@@ -295,7 +295,8 @@ export default function HomeroomAttendance() {
                   </div>
                 </>
               )}
-            </section>
+              </section>
+            </div>
           )}
         </>
       )}

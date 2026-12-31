@@ -74,6 +74,15 @@ export default function Layout({ children }) {
               {item.label}
             </NavLink>
           ))}
+
+          <NavLink
+            to="/guide"
+            className={({ isActive }) =>
+              isActive ? "nav-link nav-guide active" : "nav-link nav-guide"
+            }
+          >
+            Panduan Penggunaan
+          </NavLink>
         </nav>
 
         <div className="sidebar-footer">

@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import AttendanceCalendar, {
+import CalendarPanel from "../components/CalendarPanel";
+import { currentMonth } from "../components/Calendar";
+import {
+  ATTENDANCE_LEGEND,
+  buildAttendanceMarks,
   countAttendanceByDate,
-} from "../components/AttendanceCalendar";
+} from "../components/attendanceMarks";
 
 const STATUS_LABELS = {
   present: "Hadir",
@@ -29,9 +33,7 @@ function dateOnly(value) {
 export default function MyAttendance() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
-  const [month, setMonth] = useState(
-    new Date().toISOString().slice(0, 7),
-  );
+  const [month, setMonth] = useState(currentMonth());
   const [selectedDate, setSelectedDate] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -43,7 +45,7 @@ export default function MyAttendance() {
       .catch((err) => setError(err.message));
   }, []);
 
-  const counts = countAttendanceByDate(items);
+  const marks = buildAttendanceMarks(countAttendanceByDate(items));
   const summary = items.reduce((acc, item) => {
     acc[item.status] = (acc[item.status] || 0) + 1;
     return acc;
@@ -80,39 +82,40 @@ export default function MyAttendance() {
 
       {error && <div className="alert error">{error}</div>}
 
-      <section className="panel">
-        <div className="panel-head">
-          <h3>Kalender kehadiran</h3>
-          {selectedDate && (
-            <button
-              type="button"
-              className="btn small"
-              onClick={() => setSelectedDate("")}
-            >
-              Semua tanggal
-            </button>
-          )}
-        </div>
-
-        <AttendanceCalendar
+      <div className="side-layout">
+        <CalendarPanel
+          className="calendar-side"
+          title="Kalender kehadiran"
+          action={
+            selectedDate ? (
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => setSelectedDate("")}
+              >
+                Semua tanggal
+              </button>
+            ) : null
+          }
           month={month}
           onMonthChange={setMonth}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
-          counts={counts}
+          marks={marks}
+          legend={ATTENDANCE_LEGEND}
         />
-      </section>
 
-      <section className="stat-grid">
-        {STATUS_ORDER.map((status) => (
-          <div className="stat-card" key={status}>
-            <span className="stat-label">{STATUS_LABELS[status]}</span>
-            <strong>{summary[status] || 0}</strong>
-          </div>
-        ))}
-      </section>
+        <div className="stack side-main">
+          <section className="stat-grid">
+            {STATUS_ORDER.map((status) => (
+              <div className="stat-card" key={status}>
+                <span className="stat-label">{STATUS_LABELS[status]}</span>
+                <strong>{summary[status] || 0}</strong>
+              </div>
+            ))}
+          </section>
 
-      <section className="panel">
+          <section className="panel">
         <div className="panel-head">
           <h3>Riwayat kehadiran</h3>
           <span className="badge">{filtered.length} catatan</span>
@@ -178,7 +181,9 @@ export default function MyAttendance() {
             </table>
           </div>
         )}
-      </section>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

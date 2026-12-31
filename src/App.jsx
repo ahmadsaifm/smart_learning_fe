@@ -7,6 +7,7 @@ import Assignments from "./pages/Assignments";
 import Attendance from "./pages/Attendance";
 import Dashboard from "./pages/Dashboard";
 import Grades from "./pages/Grades";
+import Guide from "./pages/Guide";
 import HomeroomAttendance from "./pages/HomeroomAttendance";
 import Journal from "./pages/Journal";
 import Monitoring from "./pages/Monitoring";
@@ -231,6 +232,14 @@ export default function App() {
                 <AdminOnly>
                   <Users />
                 </AdminOnly>
+              </Protected>
+            }
+          />
+          <Route
+            path="/guide"
+            element={
+              <Protected>
+                <Guide />
               </Protected>
             }
           />
