@@ -4,6 +4,7 @@ import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
 import CalendarPanel from "../components/CalendarPanel";
 import { currentMonth, localDateKey } from "../components/Calendar";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -44,6 +45,7 @@ export default function Assignments() {
   const [month, setMonth] = useState(currentMonth());
   const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -117,11 +119,21 @@ export default function Assignments() {
       deadline: assignment.deadline ? toLocalInput(assignment.deadline) : "",
       type: assignment.type || "file",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -281,15 +293,16 @@ export default function Assignments() {
         />
 
         <div className="stack side-main">
-      {canCreate && (
-        <form className="panel" onSubmit={handleSubmit}>
-          <h3 className="panel-title">
-            {editingId ? "Ubah tugas" : "Buat tugas"}
-          </h3>
-
-          <div className="form-grid">
-            <label className="field span-2">
-              <span>Pengajaran</span>
+      {canCreate && showForm && (
+        <Modal
+          title={editingId ? "Ubah tugas" : "Buat tugas"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+          <label className="field span-2">
+            <span>Pengajaran</span>
               <select
                 name="teachingId"
                 value={form.teachingId}
@@ -382,13 +395,25 @@ export default function Assignments() {
                   : "Simpan tugas"}
             </button>
           </div>
-        </form>
+          </form>
+        </Modal>
       )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Semua tugas</h3>
-          <span className="badge">{filteredAssignments.length} tugas</span>
+          <div className="head-badges">
+            <span className="badge">{filteredAssignments.length} tugas</span>
+            {canCreate && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={openCreate}
+              >
+                Buat tugas
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="filter-bar">

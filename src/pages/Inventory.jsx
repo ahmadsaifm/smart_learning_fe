@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -69,6 +70,7 @@ export default function Inventory() {
   const [conditionFilter, setConditionFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -109,11 +111,21 @@ export default function Inventory() {
       acquiredAt: localDateInput(item.acquiredAt),
       note: item.note || "",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -237,12 +249,14 @@ export default function Inventory() {
         </section>
       )}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah barang" : "Tambah barang"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah barang" : "Tambah barang"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field">
             <span>Kode barang</span>
             <input
@@ -377,12 +391,23 @@ export default function Inventory() {
                 : "Simpan barang"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar barang</h3>
-          <span className="badge">{filteredItems.length} barang</span>
+          <div className="head-badges">
+            <span className="badge">{filteredItems.length} barang</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah barang
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

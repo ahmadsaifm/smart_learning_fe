@@ -30,6 +30,7 @@ export default function HomeroomAttendance() {
   const [records, setRecords] = useState({});
   const [month, setMonth] = useState(currentMonth());
   const [calendarCounts, setCalendarCounts] = useState({});
+  const [monthRecords, setMonthRecords] = useState([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -50,6 +51,7 @@ export default function HomeroomAttendance() {
     try {
       const list = await api.dailyAttendances(classId, undefined, month);
       setCalendarCounts(countAttendanceByDate(list));
+      setMonthRecords(list);
     } catch (err) {
       setError(err.message);
     }
@@ -158,6 +160,31 @@ export default function HomeroomAttendance() {
       setSaving(false);
     }
   }
+
+  const recap = students.map((student) => {
+    const entries = monthRecords.filter(
+      (record) => (record.student?.id || record.studentId) === student.id,
+    );
+    const counts = { present: 0, late: 0, excused: 0, absent: 0 };
+
+    for (const entry of entries) {
+      if (counts[entry.status] !== undefined) counts[entry.status] += 1;
+    }
+
+    const total = entries.length;
+
+    return {
+      id: student.id,
+      name: student.user?.name,
+      nisn: student.nisn,
+      ...counts,
+      total,
+      percentage: total > 0 ? Math.round((counts.present / total) * 100) : 0,
+    };
+  });
+  const recapDays = new Set(
+    monthRecords.map((record) => String(record.date).slice(0, 10)),
+  ).size;
 
   return (
     <div className="stack">
@@ -297,6 +324,62 @@ export default function HomeroomAttendance() {
               )}
               </section>
             </div>
+          )}
+
+          {classId && (
+            <section className="panel">
+              <div className="panel-head">
+                <h3>Rekap kehadiran bulanan</h3>
+                <span className="badge">
+                  {month} · {recapDays} hari tercatat
+                </span>
+              </div>
+
+              <p className="muted" style={{ marginBottom: 10 }}>
+                Rekap satu bulan penuh untuk seluruh siswa; ubah bulan melalui
+                kalender di atas.
+              </p>
+
+              {recap.length === 0 ? (
+                <p className="muted">Belum ada siswa di kelas ini.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Siswa</th>
+                        <th>Hadir</th>
+                        <th>Terlambat</th>
+                        <th>Izin</th>
+                        <th>Alpa</th>
+                        <th>Total</th>
+                        <th>Persentase Hadir</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recap.map((row) => (
+                        <tr key={row.id}>
+                          <td>
+                            <strong>{row.name}</strong>
+                            <small className="cell-sub">
+                              {row.nisn || "-"}
+                            </small>
+                          </td>
+                          <td>{row.present}</td>
+                          <td>{row.late}</td>
+                          <td>{row.excused}</td>
+                          <td>{row.absent}</td>
+                          <td>{row.total}</td>
+                          <td>
+                            <strong>{row.percentage}%</strong>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           )}
         </>
       )}

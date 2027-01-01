@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -47,6 +48,7 @@ export default function Procurements() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -74,11 +76,21 @@ export default function Procurements() {
       estimatedCost: String(request.estimatedCost ?? 0),
       status: request.status || "draft",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -179,12 +191,14 @@ export default function Procurements() {
         ))}
       </section>
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah pengajuan" : "Buat pengajuan"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah pengajuan" : "Buat pengajuan"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field span-2">
             <span>Judul pengajuan</span>
             <input
@@ -251,12 +265,23 @@ export default function Procurements() {
                 : "Simpan pengajuan"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengajuan</h3>
-          <span className="badge">{filteredRequests.length} pengajuan</span>
+          <div className="head-badges">
+            <span className="badge">{filteredRequests.length} pengajuan</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Buat pengajuan
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

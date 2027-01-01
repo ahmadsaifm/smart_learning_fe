@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, formatDate, roleLabel } from "../api";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -26,6 +27,7 @@ export default function Users() {
   const [roleFilter, setRoleFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -76,6 +78,7 @@ export default function Users() {
 
       await api.createUser(payload);
       setForm(emptyForm);
+      setShowForm(false);
       setNotice("Pengguna berhasil dibuat.");
       await load();
     } catch (err) {
@@ -130,6 +133,18 @@ export default function Users() {
     safePage * PAGE_SIZE,
   );
 
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm(emptyForm);
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm(emptyForm);
+    setShowForm(false);
+  }
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -144,10 +159,10 @@ export default function Users() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">Tambah pengguna</h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal title="Tambah pengguna" onClose={closeForm} wide>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field">
             <span>Nama</span>
             <input
@@ -191,6 +206,7 @@ export default function Users() {
               <option value="student">Siswa</option>
               <option value="teacher">Guru</option>
               <option value="admin">Administrator</option>
+              <option value="kepala_sekolah">Kepala Sekolah</option>
             </select>
           </label>
 
@@ -245,12 +261,23 @@ export default function Users() {
             {saving ? "Menyimpan…" : "Simpan pengguna"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengguna</h3>
-          <span className="badge">{filteredUsers.length} akun</span>
+          <div className="head-badges">
+            <span className="badge">{filteredUsers.length} akun</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah pengguna
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">
@@ -270,6 +297,7 @@ export default function Users() {
           >
             <option value="">Semua peran</option>
             <option value="admin">Administrator</option>
+            <option value="kepala_sekolah">Kepala Sekolah</option>
             <option value="teacher">Guru</option>
             <option value="student">Siswa</option>
           </select>

@@ -297,17 +297,25 @@ export const api = {
 };
 
 export function roleLabel(role) {
-  return { admin: "Administrator", teacher: "Guru", student: "Siswa" }[role] || role;
+  return (
+    {
+      admin: "Administrator",
+      teacher: "Guru",
+      student: "Siswa",
+      kepala_sekolah: "Kepala Sekolah",
+    }[role] || role
+  );
 }
 
 export const POSITION_LABELS = {
-  guru: "Guru",
-  wali_kelas: "Wali kelas",
-  bp_bk: "BP/BK",
-  kurikulum: "Kurikulum",
-  kesiswaan: "Kesiswaan",
-  sarpras: "Sarpras",
-  kepala_sekolah: "Kepala sekolah",
+  guru: "Guru Mapel",
+  wali_kelas: "Wali Kelas",
+  bp_bk: "Wakasek BP/BK",
+  kesiswaan: "Wakasek Kesiswaan",
+  sarpras: "Wakasek Sarpras",
+  kurikulum: "Wakasek Kurikulum",
+  kepala_program: "Kepala Program",
+  kepala_sekolah: "Kepala Sekolah",
 };
 
 export function positionLabel(position) {

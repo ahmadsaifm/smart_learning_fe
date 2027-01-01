@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, formatDate, positionLabel } from "../api";
 import { useAuth } from "../auth";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -54,8 +55,8 @@ export default function Approvals() {
 
   if (
     isAdmin ||
-    ["kurikulum", "kesiswaan", "sarpras", "bp_bk"].some((position) =>
-      positions.includes(position),
+    ["kurikulum", "kesiswaan", "sarpras", "bp_bk", "kepala_program"].some(
+      (position) => positions.includes(position),
     )
   ) {
     allowedTypes.push("program_report");
@@ -74,6 +75,7 @@ export default function Approvals() {
   const [decisionNote, setDecisionNote] = useState("");
   const [deciding, setDeciding] = useState(false);
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -118,6 +120,7 @@ export default function Approvals() {
       });
 
       setForm(emptyForm);
+      setShowForm(false);
       setNotice("Pengajuan approval berhasil dibuat.");
       await load();
       window.dispatchEvent(new Event("smart-school:notifications"));
@@ -138,6 +141,39 @@ export default function Approvals() {
     selected.status === "pending" &&
     currentStep &&
     (isAdmin || positions.includes(currentStep.approverPosition));
+
+  useEffect(() => {
+    if (!selected) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") closeDetail();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selected]);
+
+  function closeDetail() {
+    setSelectedId("");
+    setDecisionNote("");
+    setError("");
+    setNotice("");
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm(emptyForm);
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm(emptyForm);
+    setError("");
+    setNotice("");
+    setShowForm(false);
+  }
 
   async function handleDecide(decision) {
     if (!selected || !canDecide) return;
@@ -228,11 +264,11 @@ export default function Approvals() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      {allowedTypes.length > 0 && (
-        <form className="panel" onSubmit={handleSubmit}>
-          <h3 className="panel-title">Buat pengajuan approval</h3>
-
-          <div className="form-grid">
+      {allowedTypes.length > 0 && showForm && (
+        <Modal title="Buat pengajuan approval" onClose={closeForm} wide>
+          {error && <div className="alert error">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
             <label className="field">
               <span>Jenis pengajuan</span>
               <select
@@ -294,13 +330,25 @@ export default function Approvals() {
               {saving ? "Menyimpan…" : "Ajukan approval"}
             </button>
           </div>
-        </form>
+          </form>
+        </Modal>
       )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengajuan</h3>
-          <span className="badge">{filteredApprovals.length} pengajuan</span>
+          <div className="head-badges">
+            <span className="badge">{filteredApprovals.length} pengajuan</span>
+            {allowedTypes.length > 0 && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={openCreate}
+              >
+                Buat pengajuan
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="filter-bar">
@@ -416,105 +464,129 @@ export default function Approvals() {
       </section>
 
       {selected && (
-        <section className="panel">
-          <div className="panel-head">
-            <h3>{selected.title}</h3>
-            <span
-              className={`role-pill ${
-                STATUS_PILL[selected.status] || "admin"
-              }`}
-            >
-              {STATUS_LABELS[selected.status] || selected.status}
-            </span>
-          </div>
-
-          <p className="muted">
-            {TYPE_LABELS[selected.type]} · diajukan oleh{" "}
-            {selected.requester?.name} · {selected.period?.name || "-"}
-          </p>
-
-          {selected.description && (
-            <p style={{ marginTop: 8 }}>{selected.description}</p>
-          )}
-
-          <ol className="approval-steps">
-            {selected.steps?.map((step) => {
-              const isCurrent = currentStep?.id === step.id;
-
-              return (
-                <li
-                  key={step.id}
-                  className={`approval-step${isCurrent ? " current" : ""}`}
-                >
-                  <div>
-                    <strong>
-                      {step.order}. {positionLabel(step.approverPosition)}
-                    </strong>
-                    <small>
-                      {step.decidedAt
-                        ? `${step.approver?.name || "-"} · ${formatDate(
-                            step.decidedAt,
-                          )}`
-                        : isCurrent
-                          ? "Menunggu keputusan"
-                          : "Belum dijalankan"}
-                    </small>
-                    {step.note && <small>Catatan: {step.note}</small>}
-                  </div>
-                  <span
-                    className={`role-pill ${
-                      STATUS_PILL[step.status] || "admin"
-                    }`}
-                  >
-                    {STATUS_LABELS[step.status] || step.status}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-
-          {selected.status === "pending" && currentStep && (
-            canDecide ? (
-              <div className="approval-note">
-                <label className="field">
-                  <span>Catatan (wajib untuk tolak)</span>
-                  <textarea
-                    rows={2}
-                    value={decisionNote}
-                    onChange={(event) => setDecisionNote(event.target.value)}
-                    placeholder={`Keputusan untuk tahap ${positionLabel(
-                      currentStep.approverPosition,
-                    )}`}
-                  />
-                </label>
-
-                <div className="form-actions">
-                  <button
-                    type="button"
-                    className="btn primary"
-                    disabled={deciding}
-                    onClick={() => handleDecide("approved")}
-                  >
-                    {deciding ? "Memproses…" : "Setujui"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn danger"
-                    disabled={deciding}
-                    onClick={() => handleDecide("rejected")}
-                  >
-                    Tolak
-                  </button>
-                </div>
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDetail();
+          }}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Detail approval ${selected.title}`}
+          >
+            <div className="modal-head">
+              <div>
+                <h3>{selected.title}</h3>
+                <p className="muted" style={{ marginTop: 4 }}>
+                  {TYPE_LABELS[selected.type]} · diajukan oleh{" "}
+                  {selected.requester?.name} · {selected.period?.name || "-"}
+                </p>
               </div>
-            ) : (
-              <p className="muted approval-note">
-                Menunggu keputusan jabatan{" "}
-                {positionLabel(currentStep.approverPosition)}.
-              </p>
-            )
-          )}
-        </section>
+
+              <div className="modal-head-actions">
+                <span
+                  className={`role-pill ${
+                    STATUS_PILL[selected.status] || "admin"
+                  }`}
+                >
+                  {STATUS_LABELS[selected.status] || selected.status}
+                </span>
+                <button
+                  type="button"
+                  className="btn small ghost"
+                  onClick={closeDetail}
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+
+            {error && <div className="alert error">{error}</div>}
+            {notice && <div className="alert success">{notice}</div>}
+
+            {selected.description && <p>{selected.description}</p>}
+
+            <ol className="approval-steps">
+              {selected.steps?.map((step) => {
+                const isCurrent = currentStep?.id === step.id;
+
+                return (
+                  <li
+                    key={step.id}
+                    className={`approval-step${isCurrent ? " current" : ""}`}
+                  >
+                    <div>
+                      <strong>
+                        {step.order}. {positionLabel(step.approverPosition)}
+                      </strong>
+                      <small>
+                        {step.decidedAt
+                          ? `${step.approver?.name || "-"} · ${formatDate(
+                              step.decidedAt,
+                            )}`
+                          : isCurrent
+                            ? "Menunggu keputusan"
+                            : "Belum dijalankan"}
+                      </small>
+                      {step.note && <small>Catatan: {step.note}</small>}
+                    </div>
+                    <span
+                      className={`role-pill ${
+                        STATUS_PILL[step.status] || "admin"
+                      }`}
+                    >
+                      {STATUS_LABELS[step.status] || step.status}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {selected.status === "pending" && currentStep && (
+              canDecide ? (
+                <div className="approval-note">
+                  <label className="field">
+                    <span>Catatan (wajib untuk tolak)</span>
+                    <textarea
+                      rows={2}
+                      value={decisionNote}
+                      onChange={(event) => setDecisionNote(event.target.value)}
+                      placeholder={`Keputusan untuk tahap ${positionLabel(
+                        currentStep.approverPosition,
+                      )}`}
+                    />
+                  </label>
+
+                  <div className="form-actions">
+                    <button
+                      type="button"
+                      className="btn primary"
+                      disabled={deciding}
+                      onClick={() => handleDecide("approved")}
+                    >
+                      {deciding ? "Memproses…" : "Setujui"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn danger"
+                      disabled={deciding}
+                      onClick={() => handleDecide("rejected")}
+                    >
+                      Tolak
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="muted approval-note">
+                  Menunggu keputusan jabatan{" "}
+                  {positionLabel(currentStep.approverPosition)}.
+                </p>
+              )
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

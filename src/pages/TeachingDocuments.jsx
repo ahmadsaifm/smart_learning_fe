@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, formatDate, uploadFile } from "../api";
 import { useAuth } from "../auth";
+import Modal from "../components/Modal";
 
 const DOC_TYPES = [
   { value: "rpp", label: "RPP" },
@@ -52,6 +53,7 @@ export default function TeachingDocuments() {
   const [teachingFilter, setTeachingFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -94,6 +96,7 @@ export default function TeachingDocuments() {
       status: document.status || "submitted",
     });
     setFile(null);
+    setShowForm(true);
   }
 
   function cancelEdit() {
@@ -102,6 +105,20 @@ export default function TeachingDocuments() {
     setFile(null);
 
     if (fileInput.current) fileInput.current.value = "";
+
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setFile(null);
+
+    if (fileInput.current) fileInput.current.value = "";
+
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -207,12 +224,14 @@ export default function TeachingDocuments() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah dokumen" : "Tambah dokumen"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah dokumen" : "Tambah dokumen"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field span-2">
             <span>Pengajaran</span>
             <select
@@ -309,12 +328,23 @@ export default function TeachingDocuments() {
                 : "Simpan dokumen"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar dokumen pembelajaran</h3>
-          <span className="badge">{filteredDocuments.length} dokumen</span>
+          <div className="head-badges">
+            <span className="badge">{filteredDocuments.length} dokumen</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah dokumen
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

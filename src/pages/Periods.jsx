@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
+import Modal from "../components/Modal";
 
 const emptyForm = {
   name: "",
@@ -20,6 +21,7 @@ export default function Periods() {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -47,6 +49,7 @@ export default function Periods() {
     try {
       await api.createPeriod(form);
       setForm(emptyForm);
+      setShowForm(false);
       setNotice("Tahun ajaran berhasil dibuat.");
       await load();
     } catch (err) {
@@ -93,6 +96,18 @@ export default function Periods() {
     String(period.name || "").toLowerCase().includes(query),
   );
 
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm(emptyForm);
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm(emptyForm);
+    setShowForm(false);
+  }
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -107,10 +122,10 @@ export default function Periods() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">Tambah tahun ajaran</h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal title="Tambah tahun ajaran" onClose={closeForm} wide>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field span-2">
             <span>Nama</span>
             <input
@@ -160,12 +175,23 @@ export default function Periods() {
             {saving ? "Menyimpan…" : "Simpan tahun ajaran"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar tahun ajaran</h3>
-          <span className="badge">{filteredPeriods.length} periode</span>
+          <div className="head-badges">
+            <span className="badge">{filteredPeriods.length} periode</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah tahun ajaran
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

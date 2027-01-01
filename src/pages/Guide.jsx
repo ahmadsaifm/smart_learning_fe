@@ -115,8 +115,7 @@ const GUIDES = [
   {
     title: "Ringkasan Sekolah",
     access: "Kepala Sekolah & Admin",
-    roles: ["admin", "teacher"],
-    positions: ["kepala_sekolah"],
+    roles: ["admin", "kepala_sekolah"],
     steps: [
       "Lihat ringkasan KBM & administrasi: guru, siswa, pengajaran, materi, tugas, pengumpulan, absensi KBM, dan jurnal.",
       "Lihat ringkasan kesiswaan, sarpras, dan approval: pelanggaran terbuka/selesai, total barang, barang rusak, approval menunggu, pengajuan diajukan.",
@@ -126,17 +125,18 @@ const GUIDES = [
   {
     title: "Approval",
     access: "Approver, Kepala Sekolah, Pengaju & Admin",
-    roles: ["admin", "teacher"],
+    roles: ["admin", "teacher", "kepala_sekolah"],
     positions: [
       "wali_kelas",
       "bp_bk",
       "kesiswaan",
       "kurikulum",
       "sarpras",
+      "kepala_program",
       "kepala_sekolah",
     ],
     steps: [
-      "Buat pengajuan sesuai jabatan: kegiatan kelas (wali kelas), penanganan pelanggaran (BP/BK), atau laporan program (wakil kepala sekolah/kurikulum/kesiswaan/sarpras/BP-BK).",
+      "Buat pengajuan sesuai jabatan: kegiatan kelas (wali kelas), penanganan pelanggaran (BP/BK), atau laporan program (wakil kepala sekolah/kurikulum/kesiswaan/sarpras/BP-BK/kepala program).",
       "Dokumen pembelajaran dan pengadaan barang otomatis membuat pengajuan approval saat diajukan.",
       "Klik Detail untuk melihat tahap approval; approver melihat tombol Setujui/Tolak dengan catatan (catatan wajib saat menolak).",
       "Tahap berjalan berurutan: Kurikulum → Kepala sekolah untuk dokumen; Kesiswaan → Kepala sekolah untuk kegiatan; Kepala sekolah untuk pengadaan/pelanggaran/laporan program.",
@@ -187,8 +187,9 @@ const GUIDES = [
   },
   {
     title: "Pelanggaran",
-    access: "Guru & Admin (tindak lanjut: BP/BK atau Admin)",
+    access: "BP/BK & Admin",
     roles: ["admin", "teacher"],
+    positions: ["bp_bk"],
     steps: [
       "Pilih siswa, tanggal, kategori, poin, dan deskripsi, lalu klik Laporkan.",
       "BP/BK atau admin: klik Ubah untuk mengubah status/tindakan/tindak lanjut, atau Hapus catatan.",
@@ -219,9 +220,9 @@ const GUIDES = [
   {
     title: "Pengawasan",
     access: "Semua peran",
-    roles: ["admin", "teacher", "student"],
+    roles: ["admin", "teacher", "student", "kepala_sekolah"],
     steps: [
-      "Pilih target (guru hanya bisa menarget siswa), tanggal, judul, temuan, dan tindak lanjut, lalu Simpan pengawasan.",
+      "Pilih target (guru hanya bisa menarget siswa; kepala sekolah dapat menarget guru/staf), tanggal, judul, temuan, dan tindak lanjut, lalu Simpan pengawasan.",
       "Pengawas/admin dapat mengubah status (Diajukan/Tindak lanjut/Selesai) dan menghapus catatan.",
       "Target hanya bisa melihat catatan; filter dengan pencarian atau status.",
     ],
@@ -247,12 +248,14 @@ const GUIDES = [
   },
   {
     title: "Jabatan",
-    access: "Admin",
-    roles: ["admin"],
+    access: "Admin & Kepala Sekolah",
+    roles: ["admin", "kepala_sekolah"],
     steps: [
-      "Pilih pengguna, jabatan, dan tahun ajaran; wali kelas wajib memilih kelas.",
-      "Satu kelas hanya punya satu wali kelas per periode.",
-      "Jabatan aktif membuka menu terkait (Absensi Kelas/Monitoring) di sidebar pengguna.",
+      "Admin atau kepala sekolah memilih guru, jabatan, dan tahun ajaran lalu Simpan jabatan.",
+      "Jabatan yang tersedia: Guru Mapel, Wali Kelas, Wakasek BP/BK, Wakasek Kesiswaan, Wakasek Sarpras, Wakasek Kurikulum, dan Kepala Program.",
+      "Jabatan hanya dapat diberikan kepada akun guru; satu guru boleh merangkap beberapa jabatan.",
+      "Wali kelas wajib memilih kelas; satu kelas hanya punya satu wali kelas per periode.",
+      "Jabatan aktif membuka menu terkait (Absensi Kelas, Monitoring, Monitoring KBM, Inventaris, Pengadaan, Approval) di sidebar guru.",
     ],
   },
   {
@@ -270,7 +273,7 @@ const GUIDES = [
     access: "Admin",
     roles: ["admin"],
     steps: [
-      "Tambah akun dengan memilih peran (Siswa/Guru/Administrator); siswa wajib memilih kelas.",
+      "Tambah akun dengan memilih peran (Siswa/Guru/Administrator/Kepala Sekolah); siswa wajib memilih kelas.",
       "Cari nama/email atau filter peran dan kelas.",
       "Klik Hapus untuk menghapus akun beserta profil terkaitnya.",
     ],
@@ -278,12 +281,14 @@ const GUIDES = [
 ];
 
 const GENERAL_TIPS = [
+  "Peran pengguna: Administrator, Kepala Sekolah, Guru, dan Siswa. Kepala Sekolah punya akses tersendiri (Ringkasan Sekolah, Approval, Jabatan, Pengawasan), berbeda dari guru.",
+  "Guru dapat merangkap jabatan: Guru Mapel, Wali Kelas, Wakasek BP/BK, Wakasek Kesiswaan, Wakasek Sarpras, Wakasek Kurikulum, dan Kepala Program. Menu guru menyesuaikan jabatan aktif: grup Wali Kelas hanya muncul untuk wali kelas, grup Wakasek hanya muncul untuk wakasek bidang, dan grup Persetujuan (Approval) untuk jabatan yang berwenang.",
   "Masuk dengan email dan password; ikon mata di kolom password menampilkan/menyembunyikan password.",
   "Tombol ikon bulan/matahari di kanan atas mengganti mode terang/gelap.",
   "Setiap tabel punya filter: kotak cari dan dropdown (kelas, mapel, status); jumlah data mengikuti hasil filter.",
   "Kalender di sisi kanan: klik tanggal untuk memilih/memfilter, tombol ‹ › pindah bulan, dan tombol Semua tanggal untuk mereset.",
   "Tombol Keluar di kanan atas mengakhiri sesi.",
-  "Menu sidebar dikelompokkan per tugas/jabatan (Pembelajaran, Kelas & Kesiswaan, Kurikulum, Kepala Sekolah, Sarpras, Laporan & Pembinaan, Administrasi Sistem) sebagai dropdown; klik judul grup untuk buka/tutup, grup halaman aktif terbuka otomatis.",
+  "Menu sidebar dikelompokkan per tugas/jabatan (Pembelajaran, Wali Kelas, Wakasek, Kepala Sekolah, Persetujuan, Laporan & Pembinaan, Administrasi Sistem) sebagai dropdown; grup hanya muncul sesuai role/jabatan, klik judul grup untuk buka/tutup, grup halaman aktif terbuka otomatis.",
   "Lonceng di topbar menampilkan notifikasi (badge merah untuk yang belum dibaca); klik item untuk membuka halaman terkait, atau Tandai semua dibaca.",
 ];
 

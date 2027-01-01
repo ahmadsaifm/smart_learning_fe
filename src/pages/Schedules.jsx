@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Modal from "../components/Modal";
 
 const DAYS = [
   { value: 1, label: "Senin" },
@@ -38,6 +39,7 @@ export default function Schedules() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [dayFilter, setDayFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -72,11 +74,21 @@ export default function Schedules() {
       endTime: schedule.endTime,
       room: schedule.room || "",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -167,12 +179,14 @@ export default function Schedules() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah jadwal" : "Tambah jadwal"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah jadwal" : "Tambah jadwal"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field span-2">
             <span>Pengajaran</span>
             <select
@@ -257,12 +271,23 @@ export default function Schedules() {
                 : "Simpan jadwal"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Jadwal mingguan</h3>
-          <span className="badge">{filteredSchedules.length} jadwal</span>
+          <div className="head-badges">
+            <span className="badge">{filteredSchedules.length} jadwal</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah jadwal
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

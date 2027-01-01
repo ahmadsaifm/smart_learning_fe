@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Modal from "../components/Modal";
 
 const emptyForm = { teacherId: "", subjectId: "", classId: "" };
 
@@ -15,6 +16,7 @@ export default function Teachings() {
   const [search, setSearch] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -52,11 +54,21 @@ export default function Teachings() {
       subjectId: teaching.subject?.id || "",
       classId: teaching.class?.id || "",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -130,12 +142,14 @@ export default function Teachings() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah pengajaran" : "Tambah pengajaran"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah pengajaran" : "Tambah pengajaran"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field">
             <span>Guru</span>
             <select
@@ -203,12 +217,23 @@ export default function Teachings() {
             {editingId ? "Simpan perubahan" : "Simpan pengajaran"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengajaran</h3>
-          <span className="badge">{filteredTeachings.length} data</span>
+          <div className="head-badges">
+            <span className="badge">{filteredTeachings.length} data</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah pengajaran
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

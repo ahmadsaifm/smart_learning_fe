@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
-import { api, POSITION_LABELS, positionLabel } from "../api";
+import { api, positionLabel } from "../api";
+import Modal from "../components/Modal";
 
-const POSITIONS = Object.keys(POSITION_LABELS);
+const POSITIONS = [
+  "guru",
+  "wali_kelas",
+  "bp_bk",
+  "kesiswaan",
+  "kurikulum",
+  "sarpras",
+  "kepala_program",
+];
 
 const emptyForm = {
   userId: "",
@@ -22,6 +31,7 @@ export default function Positions() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [positionFilter, setPositionFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -38,7 +48,7 @@ export default function Positions() {
         ]);
 
       setAssignments(assignmentList);
-      setUsers(userList.filter((user) => user.role !== "student"));
+      setUsers(userList.filter((user) => user.role === "teacher"));
       setPeriods(periodList);
       setClasses(classList);
       setForm((current) => ({
@@ -75,6 +85,7 @@ export default function Positions() {
       periodId: assignment.periodId || "",
       classId: assignment.class?.id || "",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
@@ -83,6 +94,18 @@ export default function Positions() {
       ...emptyForm,
       periodId: periods.find((period) => period.isActive)?.id || "",
     });
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm({
+      ...emptyForm,
+      periodId: periods.find((period) => period.isActive)?.id || "",
+    });
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -160,8 +183,8 @@ export default function Positions() {
         <div>
           <h2>Jabatan</h2>
           <p className="muted">
-            Tetapkan wali kelas, kurikulum, kesiswaan, BP/BK, sarpras, dan
-            kepala sekolah per tahun ajaran
+            Tetapkan jabatan guru (guru mapel, wali kelas, wakasek bidang, dan
+            kepala program) per tahun ajaran
           </p>
         </div>
       </div>
@@ -169,21 +192,23 @@ export default function Positions() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah jabatan" : "Tambah jabatan"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah jabatan" : "Tambah jabatan"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field">
-            <span>Pengguna</span>
+            <span>Guru</span>
             <select
               name="userId"
               value={form.userId}
               onChange={updateField}
               required
             >
-              <option value="">Pilih guru/staf</option>
+              <option value="">Pilih guru</option>
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
                   {user.name} ({user.email})
@@ -263,12 +288,23 @@ export default function Positions() {
                 : "Simpan jabatan"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar jabatan</h3>
-          <span className="badge">{filteredAssignments.length} penugasan</span>
+          <div className="head-badges">
+            <span className="badge">{filteredAssignments.length} penugasan</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Tambah jabatan
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

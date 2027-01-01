@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import { currentMonth } from "../components/Calendar";
 
 export default function Monitoring() {
   const { user } = useAuth();
@@ -13,6 +14,7 @@ export default function Monitoring() {
   const [tab, setTab] = useState("attendance");
   const [classes, setClasses] = useState([]);
   const [classId, setClassId] = useState("");
+  const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ export default function Monitoring() {
 
   useEffect(() => {
     loadData();
-  }, [tab, classId]);
+  }, [tab, classId, month]);
 
   async function loadClasses() {
     try {
@@ -64,7 +66,7 @@ export default function Monitoring() {
 
     try {
       if (tab === "attendance") {
-        setData(await api.monitoringAttendance({ classId }));
+        setData(await api.monitoringAttendance({ classId, month }));
       } else {
         setData(await api.monitoringStudents({ classId }));
       }
@@ -125,20 +127,34 @@ export default function Monitoring() {
       </div>
 
       <section className="panel">
-        <label className="field">
-          <span>Kelas</span>
-          <select
-            value={classId}
-            onChange={(event) => setClassId(event.target.value)}
-          >
-            {tab === "students" && <option value="">Semua kelas</option>}
-            {classes.map((schoolClass) => (
-              <option key={schoolClass.id} value={schoolClass.id}>
-                {schoolClass.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="form-grid">
+          <label className="field">
+            <span>Kelas</span>
+            <select
+              value={classId}
+              onChange={(event) => setClassId(event.target.value)}
+            >
+              {tab === "students" && <option value="">Semua kelas</option>}
+              {classes.map((schoolClass) => (
+                <option key={schoolClass.id} value={schoolClass.id}>
+                  {schoolClass.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {tab === "attendance" && (
+            <label className="field">
+              <span>Bulan rekap</span>
+              <input
+                type="month"
+                value={month}
+                onChange={(event) => setMonth(event.target.value)}
+                required
+              />
+            </label>
+          )}
+        </div>
       </section>
 
       <section className="panel">
@@ -147,11 +163,17 @@ export default function Monitoring() {
           {data && (
             <span className="badge">
               {tab === "attendance"
-                ? data.classInfo?.name
+                ? `${data.classInfo?.name} · ${data.month || month}`
                 : `${filteredStudents.length} siswa`}
             </span>
           )}
         </div>
+
+        {tab === "attendance" && (
+          <p className="muted" style={{ marginBottom: 10 }}>
+            Rekap kehadiran seluruh siswa selama satu bulan penuh ({month}).
+          </p>
+        )}
 
         <div className="filter-bar">
           <input

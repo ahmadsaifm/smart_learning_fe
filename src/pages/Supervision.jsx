@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, roleLabel } from "../api";
 import { useAuth } from "../auth";
+import Modal from "../components/Modal";
 
 const INITIAL_FORM = {
   targetUserId: "",
@@ -40,6 +41,7 @@ export default function Supervision() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -100,6 +102,7 @@ export default function Supervision() {
     try {
       await api.createSupervision(form);
       setForm(INITIAL_FORM);
+      setShowForm(false);
       setNotice("Pengawasan berhasil dibuat.");
       await load();
     } catch (err) {
@@ -160,6 +163,18 @@ export default function Supervision() {
       .some((value) => String(value).toLowerCase().includes(query));
   });
 
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm(INITIAL_FORM);
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm(INITIAL_FORM);
+    setShowForm(false);
+  }
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -175,13 +190,12 @@ export default function Supervision() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      {canCreate && (
-        <form className="panel" onSubmit={handleSubmit}>
-          <h3 className="panel-title">Tambah pengawasan</h3>
-
-          <div className="form-grid">
-            <label className="field">
-              <span>Target</span>
+      {canCreate && showForm && (
+        <Modal title="Tambah pengawasan" onClose={closeForm} wide>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+          <label className="field">
+            <span>Target</span>
               <select
                 name="targetUserId"
                 value={form.targetUserId}
@@ -247,13 +261,25 @@ export default function Supervision() {
               {saving ? "Menyimpan…" : "Simpan pengawasan"}
             </button>
           </div>
-        </form>
+          </form>
+        </Modal>
       )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pengawasan</h3>
-          <span className="badge">{filteredSupervisions.length} catatan</span>
+          <div className="head-badges">
+            <span className="badge">{filteredSupervisions.length} catatan</span>
+            {canCreate && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={openCreate}
+              >
+                Tambah pengawasan
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="filter-bar">

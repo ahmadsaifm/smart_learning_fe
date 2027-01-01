@@ -3,6 +3,7 @@ import { api, formatDate, uploadFile } from "../api";
 import { useAuth } from "../auth";
 import CalendarPanel from "../components/CalendarPanel";
 import { currentMonth, localDateKey } from "../components/Calendar";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -31,6 +32,7 @@ export default function Materials() {
   const [month, setMonth] = useState(currentMonth());
   const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -78,6 +80,7 @@ export default function Materials() {
       await api.createMaterial({ ...form, fileUrl });
       setForm(emptyForm);
       setFile(null);
+      setShowForm(false);
 
       if (fileInput.current) fileInput.current.value = "";
 
@@ -145,6 +148,26 @@ export default function Materials() {
       .some((value) => String(value).toLowerCase().includes(query));
   });
 
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm(emptyForm);
+    setFile(null);
+
+    if (fileInput.current) fileInput.current.value = "";
+
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm(emptyForm);
+    setFile(null);
+
+    if (fileInput.current) fileInput.current.value = "";
+
+    setShowForm(false);
+  }
+
   const totalPages = Math.max(
     1,
     Math.ceil(filteredMaterials.length / PAGE_SIZE),
@@ -198,11 +221,10 @@ export default function Materials() {
         />
 
         <div className="stack side-main">
-      {canCreate && (
-        <form className="panel" onSubmit={handleSubmit}>
-          <h3 className="panel-title">Tambah materi</h3>
-
-          <div className="form-grid">
+      {canCreate && showForm && (
+        <Modal title="Tambah materi" onClose={closeForm} wide>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
             <label className="field span-2">
               <span>Pengajaran</span>
               <select
@@ -270,13 +292,25 @@ export default function Materials() {
               {saving ? "Menyimpan…" : "Simpan materi"}
             </button>
           </div>
-        </form>
+          </form>
+        </Modal>
       )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar materi</h3>
-          <span className="badge">{filteredMaterials.length} materi</span>
+          <div className="head-badges">
+            <span className="badge">{filteredMaterials.length} materi</span>
+            {canCreate && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={openCreate}
+              >
+                Tambah materi
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="filter-bar">

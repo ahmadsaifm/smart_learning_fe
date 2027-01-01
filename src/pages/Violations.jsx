@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 
 const PAGE_SIZE = 10;
@@ -48,6 +49,7 @@ export default function Violations() {
   const [statusFilter, setStatusFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     load();
@@ -85,11 +87,21 @@ export default function Violations() {
       followUp: violation.followUp || "",
       action: violation.action || "",
     });
+    setShowForm(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setShowForm(false);
+  }
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
   }
 
   async function handleSubmit(event) {
@@ -196,12 +208,14 @@ export default function Violations() {
       {error && <div className="alert error">{error}</div>}
       {notice && <div className="alert success">{notice}</div>}
 
-      <form className="panel" onSubmit={handleSubmit}>
-        <h3 className="panel-title">
-          {editingId ? "Ubah pelanggaran" : "Laporkan pelanggaran"}
-        </h3>
-
-        <div className="form-grid">
+      {showForm && (
+        <Modal
+          title={editingId ? "Ubah pelanggaran" : "Laporkan pelanggaran"}
+          onClose={cancelEdit}
+          wide
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
           <label className="field">
             <span>Siswa</span>
             <select
@@ -320,12 +334,23 @@ export default function Violations() {
                 : "Laporkan"}
           </button>
         </div>
-      </form>
+          </form>
+        </Modal>
+      )}
 
       <section className="panel">
         <div className="panel-head">
           <h3>Daftar pelanggaran</h3>
-          <span className="badge">{filteredViolations.length} catatan</span>
+          <div className="head-badges">
+            <span className="badge">{filteredViolations.length} catatan</span>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={openCreate}
+            >
+              Laporkan pelanggaran
+            </button>
+          </div>
         </div>
 
         <div className="filter-bar">

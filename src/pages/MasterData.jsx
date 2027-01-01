@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Modal from "../components/Modal";
 
 export default function MasterData() {
   const [classes, setClasses] = useState([]);
   const [subjects, setSubjects] = useState([]);
-  const [className, setClassName] = useState("");
-  const [subjectName, setSubjectName] = useState("");
-  const [editingClass, setEditingClass] = useState(null);
-  const [editingSubject, setEditingSubject] = useState(null);
-  const [editValue, setEditValue] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [classSearch, setClassSearch] = useState("");
   const [subjectSearch, setSubjectSearch] = useState("");
+  const [modal, setModal] = useState(null);
+  const [formValue, setFormValue] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     load();
@@ -31,64 +31,56 @@ export default function MasterData() {
     }
   }
 
-  async function addClass(event) {
+  function openCreate(kind) {
+    setError("");
+    setNotice("");
+    setModal({ kind, id: null });
+    setFormValue("");
+  }
+
+  function openEdit(kind, item) {
+    setError("");
+    setNotice("");
+    setModal({ kind, id: item.id });
+    setFormValue(item.name);
+  }
+
+  function closeModal() {
+    setModal(null);
+    setFormValue("");
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (!modal) return;
+
     setError("");
+    setSaving(true);
 
     try {
-      await api.createClass(className);
-      setClassName("");
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function addSubject(event) {
-    event.preventDefault();
-    setError("");
-
-    try {
-      await api.createSubject(subjectName);
-      setSubjectName("");
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  function startEdit(kind, item) {
-    setError("");
-    setEditValue(item.name);
-    if (kind === "class") {
-      setEditingClass(item.id);
-      setEditingSubject(null);
-    } else {
-      setEditingSubject(item.id);
-      setEditingClass(null);
-    }
-  }
-
-  function cancelEdit() {
-    setEditingClass(null);
-    setEditingSubject(null);
-    setEditValue("");
-  }
-
-  async function saveEdit(kind, id) {
-    setError("");
-
-    try {
-      if (kind === "class") {
-        await api.updateClass(id, editValue);
+      if (modal.kind === "class") {
+        if (modal.id) {
+          await api.updateClass(modal.id, formValue);
+          setNotice("Kelas berhasil diperbarui.");
+        } else {
+          await api.createClass(formValue);
+          setNotice("Kelas berhasil ditambahkan.");
+        }
+      } else if (modal.id) {
+        await api.updateSubject(modal.id, formValue);
+        setNotice("Mata pelajaran berhasil diperbarui.");
       } else {
-        await api.updateSubject(id, editValue);
+        await api.createSubject(formValue);
+        setNotice("Mata pelajaran berhasil ditambahkan.");
       }
 
-      cancelEdit();
+      closeModal();
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -113,35 +105,6 @@ export default function MasterData() {
   }
 
   function renderRow(kind, item) {
-    const editingId = kind === "class" ? editingClass : editingSubject;
-
-    if (editingId === item.id) {
-      return (
-        <li key={item.id}>
-          <form
-            className="inline-edit"
-            onSubmit={(event) => {
-              event.preventDefault();
-              saveEdit(kind, item.id);
-            }}
-          >
-            <input
-              className="inline-input"
-              value={editValue}
-              onChange={(event) => setEditValue(event.target.value)}
-              required
-            />
-            <button type="submit" className="btn small primary">
-              Simpan
-            </button>
-            <button type="button" className="btn small" onClick={cancelEdit}>
-              Batal
-            </button>
-          </form>
-        </li>
-      );
-    }
-
     return (
       <li key={item.id}>
         <span>{item.name}</span>
@@ -149,7 +112,7 @@ export default function MasterData() {
           <button
             type="button"
             className="btn small"
-            onClick={() => startEdit(kind, item)}
+            onClick={() => openEdit(kind, item)}
           >
             Ubah
           </button>
@@ -174,11 +137,17 @@ export default function MasterData() {
     String(item.name || "").toLowerCase().includes(subjectQuery),
   );
 
+  const modalTitle = modal
+    ? `${modal.id ? "Ubah" : "Tambah"} ${
+        modal.kind === "class" ? "kelas" : "mata pelajaran"
+      }`
+    : "";
+
   return (
     <div className="stack">
       <div className="page-head">
         <div>
-          <h2>Kelas & Mapel</h2>
+          <h2>Kelas &amp; Mapel</h2>
           <p className="muted">
             Data dasar yang dipakai untuk pengajaran dan tugas
           </p>
@@ -186,25 +155,20 @@ export default function MasterData() {
       </div>
 
       {error && <div className="alert error">{error}</div>}
+      {notice && <div className="alert success">{notice}</div>}
 
       <div className="split-grid">
         <section className="panel">
-          <h3 className="panel-title">Kelas</h3>
-
-          <form className="inline-form" onSubmit={addClass}>
-            <label className="field grow">
-              <span>Nama kelas</span>
-              <input
-                value={className}
-                onChange={(event) => setClassName(event.target.value)}
-                placeholder="Contoh: XI IPA 1"
-                required
-              />
-            </label>
-            <button type="submit" className="btn primary">
-              Tambah
+          <div className="panel-head">
+            <h3>Kelas</h3>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={() => openCreate("class")}
+            >
+              Tambah kelas
             </button>
-          </form>
+          </div>
 
           <div className="filter-bar">
             <input
@@ -228,22 +192,16 @@ export default function MasterData() {
         </section>
 
         <section className="panel">
-          <h3 className="panel-title">Mata pelajaran</h3>
-
-          <form className="inline-form" onSubmit={addSubject}>
-            <label className="field grow">
-              <span>Nama mapel</span>
-              <input
-                value={subjectName}
-                onChange={(event) => setSubjectName(event.target.value)}
-                placeholder="Contoh: Matematika"
-                required
-              />
-            </label>
-            <button type="submit" className="btn primary">
-              Tambah
+          <div className="panel-head">
+            <h3>Mata pelajaran</h3>
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={() => openCreate("subject")}
+            >
+              Tambah mapel
             </button>
-          </form>
+          </div>
 
           <div className="filter-bar">
             <input
@@ -266,6 +224,40 @@ export default function MasterData() {
           </ul>
         </section>
       </div>
+
+      {modal && (
+        <Modal title={modalTitle} onClose={closeModal}>
+          {error && <div className="alert error">{error}</div>}
+
+          <form onSubmit={handleSubmit}>
+            <label className="field">
+              <span>
+                {modal.kind === "class" ? "Nama kelas" : "Nama mata pelajaran"}
+              </span>
+              <input
+                value={formValue}
+                onChange={(event) => setFormValue(event.target.value)}
+                placeholder={
+                  modal.kind === "class"
+                    ? "Contoh: XI IPA 1"
+                    : "Contoh: Matematika"
+                }
+                required
+              />
+            </label>
+
+            <div className="form-actions">
+              <button type="submit" className="btn primary" disabled={saving}>
+                {saving
+                  ? "Menyimpan…"
+                  : modal.id
+                    ? "Simpan perubahan"
+                    : "Simpan"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

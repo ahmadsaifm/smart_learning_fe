@@ -93,11 +93,19 @@ function AdminOrSarpras({ children }) {
 function AdminOrKepalaSekolah({ children }) {
   const { user } = useAuth();
 
-  const allowed =
-    user.role === "admin" ||
-    (user.role === "teacher" && user.positions?.includes("kepala_sekolah"));
+  const allowed = user.role === "admin" || user.role === "kepala_sekolah";
 
   if (!allowed) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function AdminOrTeacherOrPrincipal({ children }) {
+  const { user } = useAuth();
+
+  if (!["admin", "teacher", "kepala_sekolah"].includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
 
   return children;
 }
@@ -243,9 +251,9 @@ export default function App() {
             path="/positions"
             element={
               <Protected>
-                <AdminOnly>
+                <AdminOrKepalaSekolah>
                   <Positions />
-                </AdminOnly>
+                </AdminOrKepalaSekolah>
               </Protected>
             }
           />
@@ -343,9 +351,9 @@ export default function App() {
             path="/approvals"
             element={
               <Protected>
-                <AdminOrTeacher>
+                <AdminOrTeacherOrPrincipal>
                   <Approval />
-                </AdminOrTeacher>
+                </AdminOrTeacherOrPrincipal>
               </Protected>
             }
           />

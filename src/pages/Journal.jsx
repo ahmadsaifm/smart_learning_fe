@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, formatDate } from "../api";
 import { useAuth } from "../auth";
+import Modal from "../components/Modal";
 
 const emptyForm = {
   date: new Date().toISOString().slice(0, 10),
@@ -20,6 +21,7 @@ export default function Journal() {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     loadTeachings();
@@ -67,6 +69,7 @@ export default function Journal() {
     try {
       await api.createJournal({ teachingId, ...form });
       setForm({ ...emptyForm, date: form.date });
+      setShowForm(false);
       setNotice("Jurnal berhasil disimpan.");
       await loadJournals();
     } catch (err) {
@@ -98,6 +101,18 @@ export default function Journal() {
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
   });
+
+  function openCreate() {
+    setError("");
+    setNotice("");
+    setForm({ ...emptyForm, date: form.date });
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setForm({ ...emptyForm, date: form.date });
+    setShowForm(false);
+  }
 
   return (
     <div className="stack">
@@ -133,10 +148,10 @@ export default function Journal() {
 
       {teachingId && (
         <>
-          <form className="panel" onSubmit={handleSubmit}>
-            <h3 className="panel-title">Tambah jurnal</h3>
-
-            <div className="form-grid">
+          {showForm && (
+            <Modal title="Tambah jurnal" onClose={closeForm} wide>
+              <form onSubmit={handleSubmit}>
+                <div className="form-grid">
               <label className="field">
                 <span>Tanggal</span>
                 <input
@@ -185,12 +200,23 @@ export default function Journal() {
                 {saving ? "Menyimpan…" : "Simpan jurnal"}
               </button>
             </div>
-          </form>
+              </form>
+            </Modal>
+          )}
 
           <section className="panel">
             <div className="panel-head">
               <h3>Daftar jurnal</h3>
-              <span className="badge">{filteredJournals.length} catatan</span>
+              <div className="head-badges">
+                <span className="badge">{filteredJournals.length} catatan</span>
+                <button
+                  type="button"
+                  className="btn small primary"
+                  onClick={openCreate}
+                >
+                  Tambah jurnal
+                </button>
+              </div>
             </div>
 
             <div className="filter-bar">
